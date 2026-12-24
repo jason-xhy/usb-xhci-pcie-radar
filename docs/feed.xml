@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>USB / xHCI / PCIe Daily Radar</title>
+    <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/</link>
+    <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
+    <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Thu, 24 Dec 2026 06:14:19 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-24] Linux 7.5 PCI 合并落地且支持 Kexec PCI 设备状态保留；xHCI OS 接管补丁因 S5 异常热重启被回退；USB-IF 发布 2026 年 12 月 USB4 CTS</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-24</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-24</guid>
+      <pubDate>Thu, 24 Dec 2026 14:20:00 +0800</pubDate>
+      <description>本期恰逢 Linux 7.5 合并窗口收尾与年末补丁密集评审期：PCI 子系统完成 v7.5 主干合并（含 Live Update Orchestrator 对 PCI/PCIe 设备跨内核热更新保留的支持），同时 pciehp 空槽误判、SR-IOV VF BAR 回滚以及 TDISP/TSM 机密计算接口成为核心争议点。xHCI 侧出现高危回归回退——此前强制声明 OS 所有权的 pci-quirks 补丁因触发 S5 异常热重启被 Mario Limonciello 紧急回退，且 AMD 1022:43ee xHCI 卡死问题仍在追踪。规范组织侧，USB-IF 于 2026 年 12 月刷新 USB4 CTS 与 11 月 XHCICV/USB3CV 规范，PCI-SIG 正沿着 PCIe 7.0 维护更新与 PCIe 8.0 Draft 0.5（256 GT/s）及光互联方向推进。
+
+• [xHCI] xHCI BIOS-OS 接管策略回退：强制置位 OS Ownership 引发 S5 异常热重启 • [PCIe] Linux 7.5 PCI 主线合入 + LUO 跨 Kexec 保留 PCI/PCIe 设备落地 • [USB] Type-C / UCSI / Retimer 并发与电源管理缺陷集中暴露 • [Specs] USB-IF 12 月刷新 USB4 CTS，PCI-SIG 稳步推进 PCIe 8.0 Draft 0.5 与光互联</description>
+    </item>
+  </channel>
+</rss>

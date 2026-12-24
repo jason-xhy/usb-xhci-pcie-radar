@@ -1,0 +1,20 @@
+{
+  "updated_at": "2026-12-24T14:14:19+08:00",
+  "count": 1,
+  "latest_date": "2026-12-24",
+  "issues": [
+    {
+      "date": "2026-12-24",
+      "headline": "Linux 7.5 PCI 合并落地且支持 Kexec PCI 设备状态保留；xHCI OS 接管补丁因 S5 异常热重启被回退；USB-IF 发布 2026 年 12 月 USB4 CTS",
+      "generated_at": "2026-12-24T14:20:00+08:00",
+      "stats": {
+        "raw_items_scanned": 165,
+        "usb_patches": 6,
+        "xhci_patches": 3,
+        "pcie_patches": 6,
+        "spec_updates": 4,
+        "ecosystem_items": 3
+      }
+    }
+  ]
+}

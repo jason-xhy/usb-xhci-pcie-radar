@@ -1,0 +1,1566 @@
+{
+  "date": "2026-12-24",
+  "fetched_at": "2026-12-24T14:12:15+08:00",
+  "total_items": 165,
+  "telemetry": [
+    {
+      "name": "lore/linux-usb",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-usb/"
+    },
+    {
+      "name": "lore/linux-pci",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-pci/"
+    },
+    {
+      "name": "lore/linux-cxl",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-cxl/"
+    },
+    {
+      "name": "linux/drivers/usb/host",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb/host"
+    },
+    {
+      "name": "linux/drivers/usb",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb"
+    },
+    {
+      "name": "linux/drivers/pci",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/pci"
+    },
+    {
+      "name": "linux/drivers/thunderbolt",
+      "status": "ok",
+      "count": 8,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/thunderbolt"
+    },
+    {
+      "name": "Phoronix",
+      "status": "ok",
+      "count": 3,
+      "url": "https://www.phoronix.com/"
+    },
+    {
+      "name": "LWN.net",
+      "status": "empty",
+      "count": 0,
+      "url": "https://lwn.net/"
+    },
+    {
+      "name": "PCI-SIG Blog",
+      "status": "ok",
+      "count": 15,
+      "url": "https://pcisig.com/blog"
+    },
+    {
+      "name": "USB-IF Press",
+      "status": "ok",
+      "count": 8,
+      "url": "https://www.usb.org/press"
+    },
+    {
+      "name": "USB-IF Documents",
+      "status": "ok",
+      "count": 20,
+      "url": "https://www.usb.org/documents"
+    }
+  ],
+  "items": [
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH] HID: core: Keep the device powered while removing a driver",
+      "author": "sashiko-bot",
+      "date": "2026-12-24T05:12:33Z",
+      "url": "https://lore.kernel.org/linux-usb/sashiko-outbox-286889@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 2 potential issues to consider: - [High] HID: core: recursive rpm_resume() self-deadlock in hid_device_remove() - [Medium] HID: core: unprotected teardown in hid_device_remove() on power failure -- commit 68e5fb2c616565282226842ec53c33df56920ca8 Author: Brian Mak HID: core: Keep the device powered while removing a driver This patch wraps hid_device_remove() in hid_hw_power(PM_HINT_FULLON) and hid_hw_power(PM_HINT_NORMAL) so that a USB HID device stays resumed while its driver is removed. > diff --git a/drivers/hid/hid-core.c b/drivers/hid/hid-core.c > index 32b3c11a7ce60..d247f06eee3fb "
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "[PATCH] HID: core: Keep the device powered while removing a driver",
+      "author": "Brian Mak",
+      "date": "2026-12-24T04:55:42Z",
+      "url": "https://lore.kernel.org/linux-usb/20261224045519.615749-1-brian@bmak.me/",
+      "snippet": "Unbinding the HID driver of a USB device through sysfs, or removing its module, can race with runtime suspend of the device. The interface stays bound to usbhid, so usb_unbind_interface(), which would resume the device, is not called. hid_suspend() can then use memory that hid_device_remove() has already freed. Unbinding and binding hid-generic in a loop, while the device suspends and resumes, shows this: BUG: KASAN: slab-use-after-free in hidinput_count_leds+0x29b/0x340 Read of size 4 at addr ffff88800670a018 by task kworker/u8:0/11 ... Workqueue: pm pm_runtime_work Call Trace: ... hidinput_count_leds+0x29b/0x340 ... hid_suspend+0xeb/0x600 ."
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH net] r8152: use 32 KiB rx buffers for RTL8156 below SuperSpeed",
+      "author": "netdev-bot+sashiko",
+      "date": "2026-12-24T04:33:10Z",
+      "url": "https://lore.kernel.org/linux-usb/179808678947.179043.17110703851828288771@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 1 potential issue(s) to consider. Critical: 0 · High: 0 · Medium: 1 · Low: 0 If you believe none of the issues are legitimate, please reply to each issue of Medium severity or higher and explain why the AI is wrong. If any of them are legitimate and you plan to respin, please let patchwork know by including \"pw-bot: cr\" as a separate line at the end of your reply (one such reply per series is enough). - [Medium] The patch makes rx_buf_sz depend on USB speed only for RTL_VER_10/11 (RTL8156) and RTL_VER_12/13/15 (RTL8156B). -- r8152: use 32 KiB rx buffers for RTL8156 below SuperSpeed The "
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH net v2] net: usb: usbnet: preserve EVENT_UNPLUG and close disconnect teardown races",
+      "author": "netdev-bot+sashiko",
+      "date": "2026-12-24T03:23:06Z",
+      "url": "https://lore.kernel.org/linux-usb/179808258570.179043.2382539598652810530@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 5 potential issue(s) to consider. Critical: 0 · High: 1 · Medium: 0 · Low: 4 If you believe none of the issues are legitimate, please reply to each issue of Medium severity or higher and explain why the AI is wrong. If any of them are legitimate and you plan to respin, please let patchwork know by including \"pw-bot: cr\" as a separate line at the end of your reply (one such reply per series is enough). - [High] The new drain of orphaned dev->done skbs can hit a kernel BUG on a FLAG_AVOID_UNLINK_URBS (aqc111) device. - [Low] Point 3 of the commit message says that for FLAG_AVOID_UNLINK_UR"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v3 1/7] usb: typec: ucsi: Clear the connector state on unregister",
+      "author": "Vladyslav Tymoshchuk",
+      "date": "2026-12-24T01:47:18Z",
+      "url": "https://lore.kernel.org/linux-usb/20261224014707.14265-1-tvlad744@gmail.com/",
+      "snippet": "Hi Andrei, Thanks for the review. I sent v4 [1] shortly before your mail, so this refers to its code. Canceling con->work in ucsi_unregister_port() is cleaner than doing it in both callers; I will do that in v5. I would like to keep the rest of the locking as in v4, for these reasons: - ucsi_ccg_sync_control() indexes ucsi->connector for SET_NEW_CAM, which can run until the ports and altmodes are unregistered. So ucsi->connector has to stay valid until the port loop finishes. v4 still clears it too early in the error path of ucsi_init(), I will fix that in v5. - Because ucsi->connector is still non-NULL during that loop, v4 checks ucsi->ntfy "
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH 0/2] usb: typec: ucsi: Do not run connector work during system suspend",
+      "author": "Vladyslav Tymoshchuk",
+      "date": "2026-12-24T01:47:06Z",
+      "url": "https://lore.kernel.org/linux-usb/20261224014654.14247-1-tvlad744@gmail.com/",
+      "snippet": "Hi Paul, Thanks a lot for testing the series and sharing the QEMU mock setup. On my tablet I could only run ucsi_suspend() from a debug hook, so it is good to have confirmation that patch 1 is needed with a ucsi_acpi-like suspend setup too. I plan two small changes to patch 2 for v2 (after waiting a bit for any other comments): - Keep the cancel_work_sync(&ucsi->connector[i].work) loop in ucsi_suspend() and clear EVENT_PENDING when cancel_work_sync() returns true. That preserves your commit on kexec jump and /dev/snapshot restore (where workqueues are not frozen). It also avoids leaving a stale EVENT_PENDING across suspend while ucsi_resume_w"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v4] usb: dwc3: dwc3-generic-plat: Assure PD enabled during probe",
+      "author": "Marek Vasut",
+      "date": "2026-12-23T23:42:50Z",
+      "url": "https://lore.kernel.org/linux-usb/3c846be5-c101-44de-b9e1-a29c7f625060@mailbox.org/",
+      "snippet": "On 12/19/26 8:31 PM, sashiko-bot@kernel.org wrote: Hello Thinh, are any of the remaining findings below actually valid ? Thank you for your help ! > Thank you for your contribution! Sashiko AI review found 5 potential > issues to consider: > - [Medium] usb: dwc3: stale drvdata runs runtime PM on failed > dwc3_core_probe() > - [Medium] usb: dwc3: async pm_runtime_put() race and devres inversion > on err_pm > - [Low] usb: dwc3: asymmetric undocumented RPM ownership in > dwc3_core_probe() > - [Low] usb: dwc3: commit message omits dwc3_core_probe() runtime PM > change > - [Low] usb: dwc3: missing Fixes trailer for commit e0b6dc00c701 > -- > > com"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH] usb: typec: fusb302: Don't stop toggling at a lone Ra",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T23:00:22Z",
+      "url": "https://lore.kernel.org/linux-usb/sashiko-outbox-286630@kernel.org/",
+      "snippet": "> A powered cable with nothing at its far end shows Ra on one CC pin and > nothing on the other. While toggling as a source the FUSB302 stops at Ra > as well as at Rd. fusb302_handle_togdone_src() finds no Rd and restarts > toggling, the chip stops at the same Ra, and so on for as long as the > cable is plugged in. > > Set TOG_RD_ONLY while toggling as a source or dual role, so that Ra alone > does not stop it. Rockchip's vendor driver does the same. With Rd on the > other pin the driver still measures both pins and still sees Ra. > > This needs the default Rp current while toggling, which the driver uses > since commit 59e4dc9e1f8c (\"usb: ty"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "[PATCH] usb: typec: fusb302: Don't stop toggling at a lone Ra",
+      "author": "Jiaxing Hu",
+      "date": "2026-12-23T22:54:27Z",
+      "url": "https://lore.kernel.org/linux-usb/20261223225359.57126-1-gahing@gahingwoo.com/",
+      "snippet": "A powered cable with nothing at its far end shows Ra on one CC pin and nothing on the other. While toggling as a source the FUSB302 stops at Ra as well as at Rd. fusb302_handle_togdone_src() finds no Rd and restarts toggling, the chip stops at the same Ra, and so on for as long as the cable is plugged in. Set TOG_RD_ONLY while toggling as a source or dual role, so that Ra alone does not stop it. Rockchip's vendor driver does the same. With Rd on the other pin the driver still measures both pins and still sees Ra. This needs the default Rp current while toggling, which the driver uses since commit 59e4dc9e1f8c (\"usb: typec: fusb302: Toggle wit"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH net v2] r8152: Initialize the read buffer in generic_ocp_read()",
+      "author": "Vadim Fedorenko",
+      "date": "2026-12-23T22:49:46Z",
+      "url": "https://lore.kernel.org/linux-usb/384ea350-7428-4bac-ae0f-471fb9cb7252@linux.dev/",
+      "snippet": "On 23/12/2026 22:24, Weidong Wang wrote: > On Wed, Dec 23, 2026 at 09:21:28PM +0000, Vadim Fedorenko wrote: >> This change covers the case when the amount of transferred data is less >> than size of allocated buffer. Maybe better copy the real transferred >> amount of data (ret value of r8152_control_msg())? > > That works too. get_registers() is only called from generic_ocp_read(), > which with this patch zeroes the caller's buffer first, so copying only > ret bytes leaves zeros in the tail, the same result as kzalloc(). > > I used kzalloc() so that get_registers() does not depend on its caller > for that. I can switch to memcpy(data, tmp, r"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v2] usb: core: config: use corrected values for wBytesPerInterval limit",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T22:40:55Z",
+      "url": "https://lore.kernel.org/linux-usb/sashiko-outbox-286629@kernel.org/",
+      "snippet": "> From: Stephan Botes > > usb_parse_ss_endpoint_companion() stores corrected bMaxBurst and > bmAttributes values in ep->ss_ep_comp when a device reports values that > are out of range, but then calculates the wBytesPerInterval limit from > the raw descriptor. The limit can therefore be larger than what the > endpoint is able to transfer, and an excessive wBytesPerInterval is > accepted. > > On interrupt IN endpoints, where a wBytesPerInterval smaller than > wMaxPacketSize is replaced by the limit, the result can also be zero: > with wMaxPacketSize = 1024 and bMaxBurst = 63 the limit is 65536, which > is truncated to 0 by cpu_to_le16(). > > de"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "[PATCH v2] usb: core: config: use corrected values for wBytesPerInterval limit",
+      "author": "Stephan Botes via B4 Relay",
+      "date": "2026-12-23T22:32:30Z",
+      "url": "https://lore.kernel.org/linux-usb/20261224-b4-usb-config-wbytes-v2-1-511149e025f7@proton.me/",
+      "snippet": "From: Stephan Botes usb_parse_ss_endpoint_companion() stores corrected bMaxBurst and bmAttributes values in ep->ss_ep_comp when a device reports values that are out of range, but then calculates the wBytesPerInterval limit from the raw descriptor. The limit can therefore be larger than what the endpoint is able to transfer, and an excessive wBytesPerInterval is accepted. On interrupt IN endpoints, where a wBytesPerInterval smaller than wMaxPacketSize is replaced by the limit, the result can also be zero: with wMaxPacketSize = 1024 and bMaxBurst = 63 the limit is 65536, which is truncated to 0 by cpu_to_le16(). desc used to point to the stored"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH net v2] r8152: Initialize the read buffer in generic_ocp_read()",
+      "author": "Weidong Wang",
+      "date": "2026-12-23T22:24:55Z",
+      "url": "https://lore.kernel.org/linux-usb/20261223222448.2860298-1-weidongw@illinois.edu/",
+      "snippet": "On Wed, Dec 23, 2026 at 09:21:28PM +0000, Vadim Fedorenko wrote: > This change covers the case when the amount of transferred data is less > than size of allocated buffer. Maybe better copy the real transferred > amount of data (ret value of r8152_control_msg())? That works too. get_registers() is only called from generic_ocp_read(), which with this patch zeroes the caller's buffer first, so copying only ret bytes leaves zeros in the tail, the same result as kzalloc(). I used kzalloc() so that get_registers() does not depend on its caller for that. I can switch to memcpy(data, tmp, ret) in v3 if you prefer. Thanks, Weidong"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH net v2] r8152: Initialize the read buffer in generic_ocp_read()",
+      "author": "Vadim Fedorenko",
+      "date": "2026-12-23T21:21:35Z",
+      "url": "https://lore.kernel.org/linux-usb/30ba10f4-a732-44e2-adc1-7e4ab97a3c15@linux.dev/",
+      "snippet": "On 21/12/2026 17:18, Weidong Wang via B4 Relay wrote: > From: Weidong Wang > > generic_ocp_read() returns without writing the caller's buffer when > the device is inaccessible, the arguments are invalid or kmalloc() > fails, and get_registers() copies uninitialized memory after a short > transfer. Callers such as ocp_read_word() and > rtl8152_get_ethtool_stats() ignore the result, so stack or heap > contents reach user space, for example via ethtool -S. > > Zero the buffer before reading and allocate the bounce buffer with > kzalloc(). Zero is what kernels with INIT_STACK_ALL_ZERO see today. > The 0xff used for failed transfers since commit f"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v11 5/6] usb: gadget: gadgetfs: prevent ep0 event counter underflow",
+      "author": "Alan Stern",
+      "date": "2026-12-23T20:24:49Z",
+      "url": "https://lore.kernel.org/linux-usb/a080914e-b26c-4c54-838c-6398d0f4ebc7@rowland.harvard.edu/",
+      "snippet": "On Sat, Dec 12, 2026 at 11:41:19PM +0900, Jing Lin via B4 Relay wrote: > From: Jing Lin > > ep0_read() snapshots dev->ev_next, drops dev->lock while copy_to_user() > runs directly from dev->event[], and subtracts the snapshot afterwards. > A concurrent disconnect, connect, setup, or another reader can reset, > deduplicate, or consume the queue in that window. This races on > dev->event[], can drop newly arrived GADGETFS_SETUP events, and wraps > dev->ev_next if the queue shrinks below the snapshot. > > Dequeue the events into a local buffer and update dev->ev_next before > dropping dev->lock for copy_to_user(). > > Fixes: 1da177e4c3f41 (\"Linu"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v11 4/6] usb: gadget: gadgetfs: NAK new setups until control-OUT data is read",
+      "author": "Alan Stern",
+      "date": "2026-12-23T20:14:47Z",
+      "url": "https://lore.kernel.org/linux-usb/ed46c0c8-8a2d-4943-9b6b-378428a50751@rowland.harvard.edu/",
+      "snippet": "On Sat, Dec 12, 2026 at 11:41:18PM +0900, Jing Lin via B4 Relay wrote: > From: Jing Lin > > For a delegated 3-stage control-OUT transfer, gadgetfs_setup() submits > the data-stage request immediately and the controller acknowledges the > transfer to the host as soon as it completes, before userspace calls > ep0_read() to collect the payload. If another control transfer arrives > in the meantime, aborting the earlier state erases the completed > transfer before userspace ever receives it, and reuses dev->req and > dev->rbuf while ep0_read() may be copying to userspace. > > When a new setup packet arrives while a properly completed control-OUT "
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "xHCI",
+      "title": "Re: [BUG] xHCI hangs in xhci_setup_device() on AMD 1022:43ee",
+      "author": "Michal Pecio",
+      "date": "2026-12-23T19:37:44Z",
+      "url": "https://lore.kernel.org/linux-usb/20261223203749.5568d6b9.michal.pecio@gmail.com/",
+      "snippet": "On Tue, 22 Dec 2026 17:13:55 +0100, Markus Lindner wrote: > No, the quirk made things worse. I could no longer get the > device working by replugging it. So it seems to have some effect. Reaching the point where the HC hangs permanently may actually be an indicator of progress. The bug which caused this hang is fixed in latest kernels and it should be safe to experiment with the quirk. > I have attached the relevant kernel logs with and without the > quirk. I only grepped out the lines containing MAC addresses > for privacy reasons. with quirk: It seems that the same thing happens on my system when I revert the fix for that bug. Address Devic"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH] usb: gadget: f_sourcesink: fix descriptor leak on unbind",
+      "author": "Alan Stern",
+      "date": "2026-12-23T18:09:08Z",
+      "url": "https://lore.kernel.org/linux-usb/9909f4fb-f7ce-4e10-9a16-44c659022d2d@rowland.harvard.edu/",
+      "snippet": "On Wed, Dec 23, 2026 at 12:17:26AM +0000, Zhenwen Liang wrote: > sourcesink_bind() allocates descriptor copies through > usb_assign_descriptors(), but f_sourcesink has no unbind callback, so > they are only freed in sourcesink_free_func(). Every bind/unbind cycle > of the gadget, for example by writing the UDC attribute of a configfs > gadget, leaks the previous set (a few small allocations per cycle). > > Free the descriptors in a new sourcesink_unbind() callback, as commit > 3b6b2bb5170c (\"usb: gadget: f_loopback: fix descriptor leak on unbind\") > did for f_loopback, and drop the now redundant call in > sourcesink_free_func(). > > Reproduce"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH 0/2] usb: typec: ucsi: Do not run connector work during system suspend",
+      "author": "Paul Menzel",
+      "date": "2026-12-23T18:02:24Z",
+      "url": "https://lore.kernel.org/linux-usb/0713c277-0b80-4873-8149-dabde0cffb52@molgen.mpg.de/",
+      "snippet": "Dear Vladyslav, Thank you for the series, and for fixing my commit 7c4a234bd31a. Am 23.12.26 um 12:49 schrieb Vladyslav Tymoshchuk: […] > ucsi_glink does not call ucsi_suspend(), so that part only ran from the > debug hook and not on a system that uses ucsi_acpi. I can add results for that part, although from QEMU and not from real hardware. I use a mock PPM driver with one connector, whose suspend and resume callbacks are wired like those of ucsi_acpi. The guest suspends with pm_test=devices, so the freezer and the device callbacks run for real. On next-20261221, without and with your series, three runs each: without with connector work pend"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH 0/2] usb: typec: ucsi: Do not run connector work during system suspend",
+      "author": "Paul Menzel",
+      "date": "2026-12-23T18:01:50Z",
+      "url": "https://lore.kernel.org/linux-usb/152a850e-33cd-460d-afef-8b2550ce7b28@molgen.mpg.de/",
+      "snippet": "Dear Vladyslav, Thank you for the series, and for fixing my commit 7c4a234bd31a. Am 23.12.26 um 12:49 schrieb Vladyslav Tymoshchuk: […] > ucsi_glink does not call ucsi_suspend(), so that part only ran from the > debug hook and not on a system that uses ucsi_acpi. I can add results for that part, although from QEMU and not from real hardware. I use a mock PPM driver with one connector, whose suspend and resume callbacks are wired like those of ucsi_acpi. The guest suspends with pm_test=devices, so the freezer and the device callbacks run for real. On next-20261221, without and with your series, three runs each: without with connector work pend"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v2 1/2] usb: typec: mux: ps883x: Don't reset a retimer configured by firmware",
+      "author": "Ramón Jesús Miranda Hernández",
+      "date": "2026-12-23T17:28:32Z",
+      "url": "https://lore.kernel.org/linux-usb/CAP08=V1FH6vQA1ofeAHUrjGFbp6DztAw9Nw9hruj9eCx1CH+9w@mail.gmail.com/",
+      "snippet": "Hi Jens, Thanks for v2. I have not run it yet, but my logs say the reset on NONE will also hit ports with something attached. With v1 plus a print in ps883x_sw_set() and ps883x_configure(), over my last 19 boots there were 28 probes with a partner attached. In 27 of them the first notification was NONE, and the real orientation came 16 ms to 1 s later. For example, booting with a USB disk: 7.039 3-0008: probe, conn_status 23/85/00, left on 9.090 3-0008: orientation 0 -> 0 9.106 3-0008: orientation 0 -> 2 9.107 3-0008: configure 23/00/00 That NONE has no mode after it, so it should be UCSI: the altmode worker always calls typec_retimer_set(). "
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH] usb: typec: tipd: Clear interrupts first for TPS25750",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T16:37:05Z",
+      "url": "https://lore.kernel.org/linux-usb/sashiko-outbox-286415@kernel.org/",
+      "snippet": "> tps25750_interrupt() reads INT_EVENT1, reads the status registers, > handles the plug event and only then writes the events back to > INT_CLEAR1. An event that occurs again between the read and the clear is > cleared without being handled: if the plug is removed right after the > handler has registered it, no plug event is left pending and the partner > stays registered with nothing plugged in. > > Commit be5ae730ffa6 (\"usb: typec: tipd: Clear interrupts first\") fixed > this in cd321x_interrupt() and tps6598x_interrupt() but missed > tps25750_interrupt(). Clear the interrupts right after reading them > here too. > > This was found with a st"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "[PATCH] usb: typec: tipd: Clear interrupts first for TPS25750",
+      "author": "Luyao Bai",
+      "date": "2026-12-23T16:31:15Z",
+      "url": "https://lore.kernel.org/linux-usb/20261223163111.3461329-1-bailuyao1997@gmail.com/",
+      "snippet": "tps25750_interrupt() reads INT_EVENT1, reads the status registers, handles the plug event and only then writes the events back to INT_CLEAR1. An event that occurs again between the read and the clear is cleared without being handled: if the plug is removed right after the handler has registered it, no plug event is left pending and the partner stays registered with nothing plugged in. Commit be5ae730ffa6 (\"usb: typec: tipd: Clear interrupts first\") fixed this in cd321x_interrupt() and tps6598x_interrupt() but missed tps25750_interrupt(). Clear the interrupts right after reading them here too. This was found with a static analysis script. The "
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v2] ALSA: usb-audio: shut down chip on unbind of unused interface",
+      "author": "Greg KH",
+      "date": "2026-12-23T16:20:31Z",
+      "url": "https://lore.kernel.org/linux-usb/2026122330-overload-mystified-311b@gregkh/",
+      "snippet": "On Wed, Dec 23, 2026 at 04:11:00PM +0000, sashiko-bot@kernel.org wrote: > Thank you for your contribution! Sashiko AI review found 3 potential > issues to consider: > - [Medium] ALSA: usb-audio: binary chip->autopm_active flag leaks > runtime PM refs > - [Medium] ALSA: usb-audio: partial disconnect leaks autopm refs in > chip->intf[] > - [Medium] ALSA: usb-audio: unused disconnect races with offload > snd_usb_autoresume() Please slow down, there is no rush here, take at least a few days between versions. thanks, greg k-h"
+    },
+    {
+      "source": "lore/linux-usb",
+      "domain": "USB",
+      "title": "Re: [PATCH v3] usb: gadget: f_mass_storage: use kern_path() and file_open_root()",
+      "author": "Alan Stern",
+      "date": "2026-12-23T16:19:57Z",
+      "url": "https://lore.kernel.org/linux-usb/2cef82d3-5aa4-4d63-aa59-7ac668aa8537@rowland.harvard.edu/",
+      "snippet": "On Wed, Dec 23, 2026 at 04:07:24PM +0100, Krystian Kaniewski wrote: > When a user writes a file path to a configfs attribute such as > lun.0/file and the path resolves to the same configfs filesystem, > lockdep reports a recursive acquisition of the sb_writers lock on the > same superblock. Configfs attributes are regular files, so vfs_write() > acquires sb_writers through file_start_write() before invoking the store > handler. The path through configfs_write_iter(), fsg_store_file(), > fsg_lun_open(), filp_open(), and mnt_want_write() then tries to acquire > sb_writers again. Configfs and sysfs cannot be frozen, so this is a > lockdep violat"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [RFC] vfio/vgsp: mediated vGPU driver for GSP-capable NVIDIA GPUs",
+      "author": "Arthur Rasmusson",
+      "date": "2026-12-24T06:09:20Z",
+      "url": "https://lore.kernel.org/linux-pci/FF7qWc06EUKtNuXR4Zg5oDfwS4JpH2HAEkxBUZKeaDXawI-32JyjfK9BGzysZ_B8UDV0SwnhY71FiQqRIdDwRxo_lJrwgf9zNmIRlb24ORs=@vgpu.io/",
+      "snippet": "[-- Attachment #1.1: Type: text/plain, Size: 4605 bytes --] On Thu, 24 Dec 2026 10:06:05 +0900, Alexandre Courbot wrote: > No thanks. I won't entertain any more of that nonsensical LLM word > salad. > > And to be completely clear: firm and final NACK. We won't support an > in-kernel GSP emulator that targets moving and undocumented firmware > ABIs for a forever-growing list of proprietary guest drivers. If someone > wants to do that, that belongs in user-space, as Silas has clearly > demonstrated is doable. > > Please stop wasting maintainer bandwidth with this. Hi Alexandre, Danilo, and all, Let's keep this civil and focused on technical mer"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] PCI: Fix use-after-free race in pci_find_bus()",
+      "author": "Mohamad Raizudeen",
+      "date": "2026-12-24T04:52:35Z",
+      "url": "https://lore.kernel.org/linux-pci/ayylCmaw7n4HqHwx@raiz/",
+      "snippet": "On Wed, Dec 23, 2026 at 02:38:31PM +0200, Ilpo Järvinen wrote: > On Wed, 12 Aug 2026, Greg KH wrote: > > > On Wed, Aug 12, 2026 at 12:56:59PM +0530, Mohamad Raizudeen wrote: > > > On Wed, Aug 12, 2026 at 12:00:33PM +0900, Greg KH wrote: > > > > On Wed, Aug 12, 2026 at 08:17:13AM +0530, Mohamad Raizudeen wrote: > > > > > pci_find_bus() iterates over the list of PCI root buses using > > > > > pci_find_next_bus(). This helper acquires pci_bus_sem, retrieves the > > > > > next bus and drops the lock before returning the pointer to the caller. > > > > > > > > > > pci_find_bus() then uses this pointer to check the domain and traverses > > > > > the"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] PCI: pciehp: Avoid false device replacement on empty slots",
+      "author": "sashiko-bot",
+      "date": "2026-12-24T02:56:19Z",
+      "url": "https://lore.kernel.org/linux-pci/sashiko-outbox-286784@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 5 potential issues to consider: - [High] PCI: pciehp: pciehp_device_replaced() misses cards inserted during sleep - [Medium] PCI: pciehp: device_enumerated ignores non-Function-0 devices on resume - [Medium] PCI: pciehp: ctrl->device_enumerated drifts on sysfs remove and disable - [Medium] PCI: pciehp: commit message misstates pci_get_slot() and masks root cause - [Medium] PCI: pciehp: data race and TOCTOU on device_enumerated during resume -- commit d331190bf22971f9fd3a4d88b9653fb16c6c135b Author: Kun An PCI: pciehp: Avoid false device replacement on empty slots This commit adds a devi"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[PATCH] PCI: pciehp: Avoid false device replacement on empty slots",
+      "author": "Kun An",
+      "date": "2026-12-24T02:43:50Z",
+      "url": "https://lore.kernel.org/linux-pci/20261224024222.1638187-1-ankun@uniontech.com/",
+      "snippet": "The pciehp state documentation defines OFF_STATE as a powered-off slot with no subordinate devices and ON_STATE as a powered-on slot with its devices enumerated. The implementation, however, does not enforce the enumeration part of that contract: when a slot is already powered, __pciehp_enable_slot() returns success via the \"Already enabled\" path without calling board_added() or pciehp_configure_device(), and pciehp_enable_slot() then transitions to ON_STATE. commit 9d573d19547b (\"PCI: pciehp: Detect device replacement during system sleep\") assumes that ON_STATE guarantees an enumerated Function 0 and treats pci_get_slot() returning NULL as p"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [RFC] CoCo: Use MMIO-based protocols (instead of vmcalls) for guest-host talk",
+      "author": "Alexey Kardashevskiy",
+      "date": "2026-12-24T02:41:38Z",
+      "url": "https://lore.kernel.org/linux-pci/85ec21de-0f06-4170-806e-cfd8c556b0ef@amd.com/",
+      "snippet": "On 12/12/26 00:01, Xu Yilun wrote: > On Fri, Dec 11, 2026 at 02:33:33AM +0000, Tian, Kevin wrote: >>> From: Edgecombe, Rick P >>> Sent: Thursday, December 10, 2026 1:46 AM >>> >>> On Fri, 2026-12-04 at 15:32 +0800, Xu Yilun wrote: >>>> Hi all, >>>> >>>> This is to discuss the use of MMIO-based protocols for generic guest-host >>>> communication, e.g., getting a TSM report, delivering TDISP requests... >>>> >>>> Note this is not formal proposals that have been agreed internally, just >>>> to start the conversation and gather feedback. >>> >>> We briefly discussed this thread at PUCK. I suggested that we investigated >>> this >>> and I was surp"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [RFC] CoCo: Use MMIO-based protocols (instead of vmcalls) for guest-host talk",
+      "author": "Alexey Kardashevskiy",
+      "date": "2026-12-24T01:14:19Z",
+      "url": "https://lore.kernel.org/linux-pci/5f8b8b81-92d5-49c9-bb4d-6f782ef075fc@amd.com/",
+      "snippet": "On 11/12/26 13:33, Tian, Kevin wrote: >> From: Edgecombe, Rick P >> Sent: Thursday, December 10, 2026 1:46 AM >> >> On Fri, 2026-12-04 at 15:32 +0800, Xu Yilun wrote: >>> Hi all, >>> >>> This is to discuss the use of MMIO-based protocols for generic guest-host >>> communication, e.g., getting a TSM report, delivering TDISP requests... >>> >>> Note this is not formal proposals that have been agreed internally, just >>> to start the conversation and gather feedback. >> >> We briefly discussed this thread at PUCK. I suggested that we investigated >> this >> and I was surprised but didn't see an advantage. Sean said he was \"resigned\". >> So >> I "
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [RFC] vfio/vgsp: mediated vGPU driver for GSP-capable NVIDIA GPUs",
+      "author": "Alexandre Courbot",
+      "date": "2026-12-24T01:06:14Z",
+      "url": "https://lore.kernel.org/linux-pci/DNSK6003BFIG.FBZX2NJH6V8L@nvidia.com/",
+      "snippet": "On Thu Dec 24, 2026 at 7:55 AM JST, Arthur Rasmusson wrote: > We would love to start contributing usefully right away. We have live > test hardware across Turing (TU104), Ampere (GA102), Ada (AD102), and > Blackwell (GB202, GB10) running multi-VM VFIO workloads, and we are > happy to help with review, hardware testing, and multi-VM VFIO test > coverage (aligned with the CI pipeline task in todo.rst) as nova-core > brings up VRAM allocation, MMU/PT, FIFO/GR/CE, VFN IRQ, and the vGPU > manager API. No thanks. I won't entertain any more of that nonsensical LLM word salad. And to be completely clear: firm and final NACK. We won't support an in-ke"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH v1 08/10] PCI/TSM: Add sysfs lock and unlock for guest-assigned devices",
+      "author": "Alexey Kardashevskiy",
+      "date": "2026-12-24T00:15:14Z",
+      "url": "https://lore.kernel.org/linux-pci/7994ee73-84b6-49b2-9ec1-9693dff84dfc@amd.com/",
+      "snippet": "On 24/11/26 02:27, Jason Gunthorpe wrote: > On Mon, Nov 23, 2026 at 02:03:35PM +0530, Aneesh Kumar K.V (Arm) wrote: >> A confidential guest needs to lock a PCI device before collecting and >> verifying evidence about it. Userspace also needs a way to unlock the >> device after use or when verification fails. >> >> Add tsm/lock and tsm/unlock sysfs attributes for TSM drivers >> implementing devsec_ops. Writing a TSM device name to tsm/lock calls its >> lock callback. Unlock calls the matching driver's unlock callback > > I thought we agreed not to do this in sysfs as we worked through the > SPDM stuff? About this one. I am looking for a place "
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [GIT PULL] PCI changes for v7.5",
+      "author": "pr-tracker-bot",
+      "date": "2026-12-23T23:44:10Z",
+      "url": "https://lore.kernel.org/linux-pci/179806944862.2043122.16794645128262576500.pr-tracker-bot@kernel.org/",
+      "snippet": "The pull request you sent on Wed, 23 Dec 2026 15:03:58 -0600: > git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git tags/pci-v7.5-changes has been merged into torvalds/linux.git: https://git.kernel.org/torvalds/c/82b2a2eebcde98efd5791b269cb9b037b57da4f9 Thank you! -- Deet-doot-dot, I am a bot. https://korg.docs.kernel.org/prtracker.html"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [RFC] vfio/vgsp: mediated vGPU driver for GSP-capable NVIDIA GPUs",
+      "author": "Arthur Rasmusson",
+      "date": "2026-12-23T22:55:38Z",
+      "url": "https://lore.kernel.org/linux-pci/dJvMI4I5o5J2-6pnZQMOriQjOIDf7YnXqItGHJVC9rqrQ4UFUq6xu58W_-fWZItSWdRtI3R0F3ajAFnrXJOMM1Fj6iIanCX0ktjK7xIGpfM=@vgpu.io/",
+      "snippet": "[-- Attachment #1.1: Type: text/plain, Size: 6520 bytes --] On Wed, 23 Dec 2026 09:23:47 +0100, Silas Mueller wrote: > The approach to emulate the GSP for a full guest without driver > modification is also the right path in my opinion. But I am not sure if > such a thing should happen in kernelspace. Hi Silas, Danilo, and all, Thank you both for taking the time to review the RFC and give candid feedback. We want to be constructive long-term contributors here and align our work cleanly with nova-core, DRM, and VFIO from the start. First, on Danilo's feedback: we fully accept nova-core as the single upstream PCI and GSP owner, and we are not as"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [pci:resource 1/32] WARNING: modpost: vmlinux: section mismatch in reference: ti_eqep_probe+0x1f4 (section: .text) -> streebog_mod_fini (section: .exit.text)",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-23T22:26:58Z",
+      "url": "https://lore.kernel.org/linux-pci/20261223222657.GA4095683@bhelgaas/",
+      "snippet": "[+to Huacai; I think this is a Loongarch issue, not a PCI issue. It's getting to be a fair bit of noise] On Wed, Dec 23, 2026 at 11:19:28PM +0100, kernel test robot wrote: > tree: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git resource > head: ad6a20c6f7bd9da057de570423887ea4431376a6 > commit: e0f7b3e1657a33638e1ef4fcb035708edd00b214 [1/32] PCI/sysfs: Remove resource assignment after BAR resize > config: loongarch-randconfig-2003-20261223 (https://download.01.org/0day-ci/archive/20261223/20261223231012.JYDwqpNH-lkp@intel.com/config) > compiler: loongarch64-linux-gcc (GCC) 16.2.0 > reproduce (this is a W=1 build): (https://downloa"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [pci:next 29/46] WARNING: modpost: vmlinux: section mismatch in reference: npcm_peci_xfer+0x23c (section: .text) -> hctr2_module_exit (section: .exit.text)",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-23T22:26:02Z",
+      "url": "https://lore.kernel.org/linux-pci/20261223222601.GA4094735@bhelgaas/",
+      "snippet": "[+to Huacai] On Wed, Dec 23, 2026 at 09:55:35PM +0100, kernel test robot wrote: > tree: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git next > head: 6844a2287939464f7461826294578fe1e55c1259 > commit: e3426bba2f31a29cc34e651002d4d56446e7b20b [29/46] Merge branch 'pci/controller/dwc-qcom' > config: loongarch-randconfig-2003-20261223 (https://download.01.org/0day-ci/archive/20261223/20261223214918.kclEFsfy-lkp@intel.com/config) > compiler: loongarch64-linux-gcc (GCC) 16.2.0 > reproduce (this is a W=1 build): (https://download.01.org/0day-ci/archive/20261223/20261223214918.kclEFsfy-lkp@intel.com/reproduce) > > If you fix the issue in "
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:resource 1/32] WARNING: modpost: vmlinux: section mismatch in reference: ti_eqep_probe+0x1f4 (section: .text) -> streebog_mod_fini (section: .exit.text)",
+      "author": "kernel test robot",
+      "date": "2026-12-23T22:19:42Z",
+      "url": "https://lore.kernel.org/linux-pci/20261223231012.JYDwqpNH-lkp@intel.com/",
+      "snippet": "tree: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git resource head: ad6a20c6f7bd9da057de570423887ea4431376a6 commit: e0f7b3e1657a33638e1ef4fcb035708edd00b214 [1/32] PCI/sysfs: Remove resource assignment after BAR resize config: loongarch-randconfig-2003-20261223 (https://download.01.org/0day-ci/archive/20261223/20261223231012.JYDwqpNH-lkp@intel.com/config) compiler: loongarch64-linux-gcc (GCC) 16.2.0 reproduce (this is a W=1 build): (https://download.01.org/0day-ci/archive/20261223/20261223231012.JYDwqpNH-lkp@intel.com/reproduce) If you fix the issue in a separate patch/commit (i.e. not just a new version of the same patch/commit"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[GIT PULL] PCI changes for v7.5",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-23T21:04:00Z",
+      "url": "https://lore.kernel.org/linux-pci/20261223210358.GA4064065@bhelgaas/",
+      "snippet": "The following changes since commit 6628e7d4c6b25c8d18f1345e3a20d21829aae7e4: Linux 7.4-rc1 (2026-11-01 13:26:31 -0800) are available in the Git repository at: git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git tags/pci-v7.5-changes for you to fetch changes up to 071015ee3d5a98e7b89bbce76b6c5fc854d38f43: Merge branch 'pci/misc' (2026-12-22 13:19:08 -0600) You should see a few conflicts: arch/arm/kernel/bios32.c upstream 316c5d0daac1 (\"ARM: orion5x: fold plat-orion/pcie.c and hw_pci into pci.c\") e6f3817ff3ca (\"ARM: remove footbridge\") vs PCI 06223e1167f7 (\"PCI: Honor alignment overrides\") cbb9cc4fee91 (\"PCI: Add pci_bus_size_and_assign_r"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:next 29/46] WARNING: modpost: vmlinux: section mismatch in reference: npcm_peci_xfer+0x23c (section: .text) -> hctr2_module_exit (section: .exit.text)",
+      "author": "kernel test robot",
+      "date": "2026-12-23T20:56:39Z",
+      "url": "https://lore.kernel.org/linux-pci/20261223214918.kclEFsfy-lkp@intel.com/",
+      "snippet": "tree: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git next head: 6844a2287939464f7461826294578fe1e55c1259 commit: e3426bba2f31a29cc34e651002d4d56446e7b20b [29/46] Merge branch 'pci/controller/dwc-qcom' config: loongarch-randconfig-2003-20261223 (https://download.01.org/0day-ci/archive/20261223/20261223214918.kclEFsfy-lkp@intel.com/config) compiler: loongarch64-linux-gcc (GCC) 16.2.0 reproduce (this is a W=1 build): (https://download.01.org/0day-ci/archive/20261223/20261223214918.kclEFsfy-lkp@intel.com/reproduce) If you fix the issue in a separate patch/commit (i.e. not just a new version of the same patch/commit), kindly add follo"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] PCI: Keep first-pass assignments when only optional resources fail",
+      "author": "Ilpo Järvinen",
+      "date": "2026-12-23T20:47:31Z",
+      "url": "https://lore.kernel.org/linux-pci/4ace4090-4cde-5651-d85e-98f374aaf93c@linux.intel.com/",
+      "snippet": "On Wed, 23 Dec 2026, Priyank Rathod wrote: > On Fri, Dec 18, 2026 at 11:54:54PM +0200, ilpo.jarvinen@linux.intel.com wrote: > > What \"unrelated\" even means here? The point of this algorithm is to > > return failures so that we can make room for those BARs by releasing > > upstreaming windows. > > Hi Ilpo, > > Fair point -- I was trying to keep the commit message brief and trimmed > out too much context. > > By \"unrelated\" I meant a disabled 32-bit Expansion ROM failing to fit in > the downstream port's 32-bit window, which then causes already-assigned > 64-bit prefetchable VF BARs to be released. Because the ROM carries > IORESOURCE_MEM | IOR"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:controller:vmd] BUILD SUCCESS b3a34af62785fa1268be05bba461322d84e3d09d",
+      "author": "kernel test robot",
+      "date": "2026-12-23T20:27:18Z",
+      "url": "https://lore.kernel.org/linux-pci/20261224042709.cLCTgybC-lkp@intel.com/",
+      "snippet": "tree/branch: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git controller/vmd branch HEAD: b3a34af62785fa1268be05bba461322d84e3d09d PCI: vmd: Free MSI-X IRQs before cleaning up SRCU in vmd_remove() elapsed time: 1485m configs tested: 385 configs skipped: 10 The following configs have been built successfully. More configs may be tested in the coming days. tested configs: alpha allnoconfig gcc-16.2.0 alpha allyesconfig gcc-14 alpha defconfig clang-22 alpha randconfig-2000-20261223 gcc-9.5.0 alpha randconfig-2001-20261223 gcc-9.5.0 alpha randconfig-2200-20261223 gcc-9.5.0 smatch alpha randconfig-r2100-20261223 gcc-12.5.0 cocci alpha ra"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:misc] BUILD SUCCESS 4b3f034886815b625ff550b4e1392b6afe706b67",
+      "author": "kernel test robot",
+      "date": "2026-12-23T20:25:18Z",
+      "url": "https://lore.kernel.org/linux-pci/20261224042443.GrRTIL48-lkp@intel.com/",
+      "snippet": "tree/branch: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git misc branch HEAD: 4b3f034886815b625ff550b4e1392b6afe706b67 PCI: Make pcie_link_speed[] private to probe.c elapsed time: 1512m configs tested: 384 configs skipped: 10 The following configs have been built successfully. More configs may be tested in the coming days. tested configs: alpha allnoconfig gcc-16.2.0 alpha allyesconfig gcc-14 alpha defconfig clang-22 alpha randconfig-2000-20261223 gcc-9.5.0 alpha randconfig-2001-20261223 gcc-9.5.0 alpha randconfig-2200-20261223 gcc-9.5.0 smatch alpha randconfig-r2100-20261223 gcc-12.5.0 cocci alpha randconfig-r2300-20261223 gcc-1"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:endpoint] BUILD SUCCESS 214b67779a2abb1d8d5559c4741fd6db06392a8f",
+      "author": "kernel test robot",
+      "date": "2026-12-23T20:24:19Z",
+      "url": "https://lore.kernel.org/linux-pci/20261224042358.G65PFtiz-lkp@intel.com/",
+      "snippet": "tree/branch: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git endpoint branch HEAD: 214b67779a2abb1d8d5559c4741fd6db06392a8f PCI: endpoint: pci-epf-ntb: Guard epf_ntb_unbind() against partial or duplicate unbinds elapsed time: 1511m configs tested: 379 configs skipped: 10 The following configs have been built successfully. More configs may be tested in the coming days. tested configs: alpha allnoconfig gcc-16.2.0 alpha allyesconfig gcc-14 alpha defconfig clang-22 alpha randconfig-2000-20261223 gcc-9.5.0 alpha randconfig-2001-20261223 gcc-9.5.0 alpha randconfig-2200-20261223 gcc-9.5.0 smatch alpha randconfig-r2100-20261223 gcc-12.5."
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:cardbus] BUILD SUCCESS 2adc0765abf12004c615672320d12a73d9f2a93e",
+      "author": "kernel test robot",
+      "date": "2026-12-23T20:24:19Z",
+      "url": "https://lore.kernel.org/linux-pci/20261224042322.SwyD6CzF-lkp@intel.com/",
+      "snippet": "tree/branch: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git cardbus branch HEAD: 2adc0765abf12004c615672320d12a73d9f2a93e PCI: Move CardBus resource names to setup-cardbus.c elapsed time: 1511m configs tested: 283 configs skipped: 3 The following configs have been built successfully. More configs may be tested in the coming days. tested configs: alpha allnoconfig gcc-16.2.0 alpha defconfig clang-22 alpha randconfig-2000-20261223 gcc-9.5.0 alpha randconfig-2001-20261223 gcc-9.5.0 alpha randconfig-2200-20261223 gcc-9.5.0 smatch alpha randconfig-r2100-20261223 gcc-12.5.0 cocci alpha randconfig-r2300-20261223 gcc-16.2.0 sparse alpha "
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "[pci:controller:apple] BUILD SUCCESS d50831842cbe646f49b418bb30d0a194935f8bfd",
+      "author": "kernel test robot",
+      "date": "2026-12-23T20:24:18Z",
+      "url": "https://lore.kernel.org/linux-pci/20261224042332.VIeYvsFJ-lkp@intel.com/",
+      "snippet": "tree/branch: https://git.kernel.org/pub/scm/linux/kernel/git/pci/pci.git controller/apple branch HEAD: d50831842cbe646f49b418bb30d0a194935f8bfd PCI: apple: Remove MSI parent IRQ domain on probe failure or removal elapsed time: 1511m configs tested: 379 configs skipped: 10 The following configs have been built successfully. More configs may be tested in the coming days. tested configs: alpha allnoconfig gcc-16.2.0 alpha allyesconfig gcc-14 alpha defconfig clang-22 alpha randconfig-2000-20261223 gcc-9.5.0 alpha randconfig-2001-20261223 gcc-9.5.0 alpha randconfig-2200-20261223 gcc-9.5.0 smatch alpha randconfig-r2100-20261223 gcc-12.5.0 cocci alp"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] PCI: Keep first-pass assignments when only optional resources fail",
+      "author": "Priyank Rathod",
+      "date": "2026-12-23T19:57:46Z",
+      "url": "https://lore.kernel.org/linux-pci/20261223195744.2722427-1-rathodpriyank@google.com/",
+      "snippet": "On Fri, Dec 18, 2026 at 11:54:54PM +0200, ilpo.jarvinen@linux.intel.com wrote: > What \"unrelated\" even means here? The point of this algorithm is to > return failures so that we can make room for those BARs by releasing > upstreaming windows. Hi Ilpo, Fair point -- I was trying to keep the commit message brief and trimmed out too much context. By \"unrelated\" I meant a disabled 32-bit Expansion ROM failing to fit in the downstream port's 32-bit window, which then causes already-assigned 64-bit prefetchable VF BARs to be released. Because the ROM carries IORESOURCE_MEM | IORESOURCE_PREFETCH, pci_fail_res_type_mask() sets IORESOURCE_PREFETCH and"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] PCI: Fix host bridge double put in pci_register_host_bridge()",
+      "author": "Ilpo Järvinen",
+      "date": "2026-12-23T19:38:37Z",
+      "url": "https://lore.kernel.org/linux-pci/ae763f5d-507a-7716-db43-7e887f457e9d@linux.intel.com/",
+      "snippet": "On Mon, 19 Oct 2026, Nirmoy Das wrote: > When device_register() fails for the root bus, the unregister path in > pci_register_host_bridge() drops a bridge reference with put_device() > and then releases the bus with put_device(&bus->dev). The bus release > callback, release_pcibus_dev(), also drops bus->bridge, so the bridge > loses two references for the one taken when the bus was set up. Now this largely tells where the double put occurs and how (=spelling code out). IMO it would be better if this would be written from a different perspective that is, who has the ownership of the reference which makes it obvious who is responsible for put't"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH net v4] net: atlantic: drop redundant PCI state restore in atl_resume_common",
+      "author": "Lukas Wunner",
+      "date": "2026-12-23T18:26:25Z",
+      "url": "https://lore.kernel.org/linux-pci/aywST1ORDjfDVKUr@wunner.de/",
+      "snippet": "On Wed, Dec 23, 2026 at 11:59:19AM -0600, Joshua Warren via B4 Relay wrote: > +++ b/drivers/net/ethernet/aquantia/atlantic/aq_pci_func.c > @@ -400,17 +400,11 @@ static int aq_suspend_common(struct device *dev) > > static int atl_resume_common(struct device *dev) > { > - struct pci_dev *pdev = to_pci_dev(dev); > - struct aq_nic_s *nic; > + struct aq_nic_s *nic = pci_get_drvdata(to_pci_dev(dev)); More succinctly: struct aq_nic_s *nic = dev_get_drvdata(dev); > int ret = 0; > > - nic = pci_get_drvdata(pdev); > - > rtnl_lock(); > > - pci_set_power_state(pdev, PCI_D0); > - pci_restore_state(pdev); > - > if (netif_running(nic->ndev)) { > ret = aq_ni"
+    },
+    {
+      "source": "lore/linux-pci",
+      "domain": "PCIe",
+      "title": "Re: [PATCH net v4] net: atlantic: drop redundant PCI state restore in atl_resume_common",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T18:04:18Z",
+      "url": "https://lore.kernel.org/linux-pci/sashiko-outbox-286518@kernel.org/",
+      "snippet": "> From: Joshua Warren > > aq_pm_ops uses generic dev_pm_ops callbacks and relies on the PCI PM core > to save and restore PCI configuration space and power state across sleep. > aq_suspend_common() never calls pci_save_state(), yet atl_resume_common() > unconditionally calls pci_set_power_state(pdev, PCI_D0) and > pci_restore_state(pdev), originally added by commit 8aaa112a57c1 (\"net: > atlantic: refactoring pm logic\"). > > Before commit a2f1e22390ac (\"PCI/ERR: Ensure error recoverability at all > times\"), those redundant calls were harmless: pci_pm_suspend() cleared > pci_dev->state_saved before calling aq_suspend_common(), and > pci_restore"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v6] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "Ruofan Zhu",
+      "date": "2026-12-24T06:05:42Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261224060536.83920-1-zhuruofan.zrf@alibaba-inc.com/",
+      "snippet": "When an fsdev DAX device is unbound, kill_dax() notifies the FUSE holder with MF_MEM_PRE_REMOVE, and devres then tears down the dev_pagemap and frees the vmemmap pages backing the device. DAX entries left in an extent-map inode's address_space are invalidated later from fuse_evict_inode() via dax_break_layout_final(), which walks them with dax_to_folio()/pfn_to_page() and faults on the released vmemmap. Add a FUSE extent-map specific dax_break_layout_final_fsdev() that takes a live dev_pagemap reference before dereferencing each DAX entry's folio. All acquired pagemap references are retained in a growable per-eviction cache (inline array for "
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH v5] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "sashiko-bot",
+      "date": "2026-12-24T04:07:46Z",
+      "url": "https://lore.kernel.org/linux-cxl/sashiko-outbox-286845@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 5 potential issues to consider: - [High] fs/dax: fsdev_clear_folio_state() races with pinned folios on unbind - [High] fs/dax: unpadded dax_folio_state_locks causes false sharing on all faults - [High] fuse: undefined FUSE_IS_EXTMAP_DAX() in fuse_evict_inode() breaks build - [Medium] fs/dax: per-PFN lock striping misses compound PMD head/tail serialization - [Medium] fs/dax: spin_lock_irqsave in dax_folio_reset_order() slows probe/unbind -- commit 59777a71180d978768d5d67e04a97152d72ad474 Author: Ruofan Zhu fuse: avoid touching torn-down DAX pages on inode eviction This commit adds dax_b"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v5] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "Ruofan Zhu",
+      "date": "2026-12-24T03:46:58Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261224034652.99074-1-zhuruofan.zrf@alibaba-inc.com/",
+      "snippet": "When a fsdev DAX device is unbound, kill_dax() notifies the FUSE holder with MF_MEM_PRE_REMOVE, while the vmemmap pages backing the device are freed. DAX entries left in an extent-map inode's address_space are invalidated later from fuse_evict_inode() via dax_break_layout_final(), which walks them with dax_to_folio()/pfn_to_page() and faults on the released vmemmap. Add a FUSE extent-map specific dax_break_layout_final_fsdev() that takes a live dev_pagemap reference before dereferencing each DAX entry's folio. The reference keeps the vmemmap alive while the page is inspected or waited for, and a small pagemap cache is reused across consecutiv"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH v4] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "sashiko-bot",
+      "date": "2026-12-24T03:29:08Z",
+      "url": "https://lore.kernel.org/linux-cxl/sashiko-outbox-286804@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 9 potential issues to consider: - [High] fs/dax: dax_break_layout_final() abandons pinned folios on device teardown - [High] fs/dax: dax_break_layout_final() corrupts shared folios after device rebind - [High] fs/dax: global IRQ-off dax_folio_state_lock causes contention and long holds - [Medium] fs/dax: dax_pgmap_contains_pfn() omits vmem_altmap prefix validation - [Medium] fs/dax: dax_associate_entry() mutates folio state without dax_folio_state_lock - [Medium] fs/dax: missing release-acquire ordering on pgmap->nr_range publication - [Medium] fs/dax: dax_break_layout_final() leaves da"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v4] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "Ruofan Zhu",
+      "date": "2026-12-24T03:12:12Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261224031206.81445-1-zhuruofan.zrf@alibaba-inc.com/",
+      "snippet": "When a fsdev DAX device is unbound, kill_dax() notifies the FUSE holder with MF_MEM_PRE_REMOVE, while the vmemmap pages backing the device are freed. DAX entries left in an extent-map inode's address_space are invalidated later from fuse_evict_inode() via dax_break_layout_final(), which walks them with dax_to_folio()/pfn_to_page() and faults on the released vmemmap. Make dax_break_layout_final() take a live dev_pagemap reference before dereferencing each DAX entry's folio. The reference keeps the vmemmap mapped while the page is inspected or waited for, and the cached pagemap is reused across consecutive entries in the same pagemap range. Ver"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH v3] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "sashiko-bot",
+      "date": "2026-12-24T02:49:34Z",
+      "url": "https://lore.kernel.org/linux-cxl/sashiko-outbox-286782@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 6 potential issues to consider: - [High] fs/dax: dax_break_layout_final() collides with rebound DAX devices - [Medium] fs/dax: dax_break_layout_final() races with fsdev_clear_folio_state() - [Medium] fs/dax: dax_break_layout_final() leaves dangling folio->mapping on dying pgmap - [Medium] fs/dax: per-entry get_dev_pagemap() lookups in dax_break_layout_final() - [Low] fs/dax: unsynchronized percpu_ref_is_dying() in dax_page_idle_or_dying() - [Low] fs/dax: HZ/10 polling in dax_break_layout_final() adds wakeups and stall -- commit 1892a80661252798e791a89840bcef68741c4f65 Author: Ruofan Zhu"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v3] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "Ruofan Zhu",
+      "date": "2026-12-24T02:33:57Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261224023352.97985-1-zhuruofan.zrf@alibaba-inc.com/",
+      "snippet": "When a fsdev DAX device is unbound, kill_dax() notifies the FUSE holder with MF_MEM_PRE_REMOVE, while the vmemmap pages backing the device are freed. DAX entries left in an extent-map inode's address_space are invalidated later from fuse_evict_inode() via dax_break_layout_final(), which walks them with dax_to_folio()/pfn_to_page() and faults on the released vmemmap. Make dax_break_layout_final() take a live dev_pagemap reference before dereferencing each DAX entry's folio. The reference keeps the vmemmap mapped while the page is inspected or waited for. If the pagemap is gone or starts dying, remove the stale entry without touching its page. "
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH v2] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T18:17:42Z",
+      "url": "https://lore.kernel.org/linux-cxl/sashiko-outbox-286525@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 7 potential issues to consider: - [High] fuse: fuse_daxdev_dead() treats live hwpoison as device teardown - [High] fuse: fuse_ext_map_evict_dax() zaps live folios on cyclic maps - [High] fuse: fuse_ext_map_evict_dax() holds dax_srcu across unbounded waits - [High] fuse: pinning DAX fi->fb breaks reopen and delays DAX holder release - [Low] fs/dax: dax_zap_mapping_range() duplicates dax_delete_mapping_range() - [Low] fuse: unlocked plain read/write data race on fb->dax_error - [Low] fuse: missing break and redundant zap passes in fuse_ext_map_evict_dax() -- commit a43c5037afa75d34d760859"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v2] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "Ruofan Zhu",
+      "date": "2026-12-23T17:59:31Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261223175925.94740-1-zhuruofan.zrf@alibaba-inc.com/",
+      "snippet": "When a fsdev DAX device is unbound, kill_dax() notifies the FUSE holder with MF_MEM_PRE_REMOVE. fuse_dax_notify_failure() only records dax_error, while the vmemmap pages backing the device are freed. DAX entries left in an extent-map inode's address_space are invalidated later from fuse_evict_inode() via dax_break_layout_final(), which walks them with dax_to_folio()/pfn_to_page() and faults on the released vmemmap. Add dax_zap_mapping_range() to drop DAX entries without dereferencing their pages, with periodic rescheduling for large mappings. Keep DAX backings referenced on the inode after the last passthrough close while the mapping still ha"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T17:15:41Z",
+      "url": "https://lore.kernel.org/linux-cxl/sashiko-outbox-286463@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 10 potential issues to consider: - [High] fuse: unbinding fsdev_dax leaves live mmap VMAs unmapped and corrupts folios - [High] fuse: unconditional DAX calls in fuse_backing_has_dead_dax() break builds - [High] fuse: fuse_backing_has_dead_dax() misses unbound then rebound dev_dax - [High] fuse: whole-inode dax_zap_mapping_range() leaks live DAX folio state - [High] fuse: keeping DAX fi->fb pinned breaks reopen and delays DAX holder release - [Medium] fs/dax: dax_zap_mapping_range() holds xas_lock_irq without yielding - [Medium] fuse: TOCTOU race between dax_read_unlock() and dax_break_l"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH] fuse: avoid touching torn-down DAX pages on inode eviction",
+      "author": "Ruofan Zhu",
+      "date": "2026-12-23T17:02:17Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261223170211.76356-1-zhuruofan.zrf@alibaba-inc.com/",
+      "snippet": "When a fsdev DAX device is unbound, kill_dax() notifies the FUSE holder with MF_MEM_PRE_REMOVE. fuse_dax_notify_failure() only records dax_error, while the vmemmap pages backing the device are freed. DAX entries left in an extent-map inode's address_space are invalidated later from fuse_evict_inode() via dax_break_layout_final(), which walks them with dax_to_folio()/pfn_to_page() and faults on the released vmemmap. Add dax_zap_mapping_range() to drop DAX entries without dereferencing their pages. Keep DAX backings referenced on the inode after the last passthrough open until eviction so that fuse_evict_inode() can check whether the backing's "
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH v2] dax: manage dev_dax cdev lifetime in the dax bus",
+      "author": "sashiko-bot",
+      "date": "2026-12-23T05:44:03Z",
+      "url": "https://lore.kernel.org/linux-cxl/sashiko-outbox-285591@kernel.org/",
+      "snippet": "Thank you for your contribution! Sashiko AI review found 1 potential issue to consider: - [Medium] dax: missing memory barrier between dax_alive() and dev->driver -- commit 434f6848e14c9b97b57c0911d64e6384a0f5a6df Author: Gaobin Huang dax: manage dev_dax cdev lifetime in the dax bus This commit moves dev_dax cdev initialization and registration into the dax bus with a bus-level open() dispatcher, and adds a bound-driver check in __check_vma() to block stale device_dax fds and VMAs after rebinding to fsdev_dax. > diff --git a/drivers/dax/device.c b/drivers/dax/device.c > index e52f4886fbaa4..a6d959a0d2cf8 100644 > --- a/drivers/dax/device.c > "
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v2] dax: manage dev_dax cdev lifetime in the dax bus",
+      "author": "Gaobin Huang",
+      "date": "2026-12-23T05:29:42Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261223052841.1032139-1-huanggaobin23@semi.ac.cn/",
+      "snippet": "Both dev_dax_probe() and fsdev_dax_probe() reuse the struct cdev embedded in struct dax_device (via dax_inode(dax_dev)->i_cdev) and call cdev_init() and cdev_add() on every driver bind: inode = dax_inode(dax_dev); cdev = inode->i_cdev; cdev_init(cdev, &dax_fops); Unlike a one-shot device creation path, a dev_dax instance on the dax bus can be unbound and rebound across its lifetime (for example, reconfiguring a device or switching between device_dax, fsdev_dax, and kmem). If userspace holds an open file descriptor on /dev/daxX.Y when the driver is unbound: 1. cdev_del() unmaps the cdev and drops the driver reference (kref 2 -> 1), leaving cde"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH v2] cxl/pci: Prevent re-arming sanitize poll_dwork during teardown",
+      "author": "Gaobin Huang",
+      "date": "2026-12-23T05:28:28Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261223052737.1031809-1-huanggaobin23@semi.ac.cn/",
+      "snippet": "Commit 5f2da1971446 (\"cxl/pci: Fix sanitize notifier setup\") moved cancel_delayed_work_sync(&mds->security.poll_dwork) into sanitize_teardown_notifier(), which is registered via devm_cxl_sanitize_setup_notifier() after devm_cxl_add_classdev() in both cxl_pci_probe() and cxl_mock_mem_probe() (cxl_test). Because devres actions run in LIFO order on driver unbind or PCI removal, sanitize_teardown_notifier() clears mds->security.sanitize_node and cancels poll_dwork *before* cxl_memdev_unregister() removes the security/sanitize sysfs attribute: CPU0 (cxl_pci unbind) CPU1 (security/sanitize write) --------------------- ------------------------------"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [GIT PULL] Compute Express Link (CXL) for 7.5",
+      "author": "pr-tracker-bot",
+      "date": "2026-12-22T19:56:33Z",
+      "url": "https://lore.kernel.org/linux-cxl/179796939178.1166485.8201528927431538518.pr-tracker-bot@kernel.org/",
+      "snippet": "The pull request you sent on Fri, 18 Dec 2026 10:09:10 -0700: > git://git.kernel.org/pub/scm/linux/kernel/git/cxl/cxl.git tags/cxl-for-7.5 has been merged into torvalds/linux.git: https://git.kernel.org/torvalds/c/c742a59363fba2ef3928a97666b22cc0edc132c6 Thank you! -- Deet-doot-dot, I am a bot. https://korg.docs.kernel.org/prtracker.html"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH] cxl/pci: Prevent re-arming sanitize poll_dwork during teardown",
+      "author": "Priyank Rathod",
+      "date": "2026-12-22T18:24:38Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222182437.236907-1-rathodpriyank@google.com/",
+      "snippet": "Hey Gaobin, On Mon, 21 Dec 2026 18:24:05 +0800, Gaobin Huang wrote: > Hold &cxl_mbox_cmd->mbox_mutex across clearing > mds->security.sanitize_node to NULL before cancel_delayed_work_sync(), > and check sanitize_node before scheduling poll_dwork in all three paths. The locking around sanitize_node across __cxl_pci_mbox_send_cmd(), cxl_mbox_sanitize_work(), and devm_cxl_sanitize_setup_notifier() closes the poll_dwork re-arm race cleanly. +1 on Sashiko's commit-log note; with that fixed, feel free to add: Reviewed-by: Priyank Rathod Thanks, Priyank"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH 15/28] mm/huge_memory: deposit page table before mapping the PMD in UFFDIO_MOVE",
+      "author": "Suren Baghdasaryan",
+      "date": "2026-12-22T16:39:20Z",
+      "url": "https://lore.kernel.org/linux-cxl/CAJuCfpHMPg7Uga5tmJQTfHkGVVCH7-K0GhcE3g6NFh-7WY8i6A@mail.gmail.com/",
+      "snippet": "On Mon, Dec 21, 2026 at 9:11 PM Barry Song wrote: > > On Thu, Dec 17, 2026 at 4:07 AM David Hildenbrand (Arm) > wrote: > > > > When mapping a THP through a PMD, we must deposit the page table before > > setting the PMD. On ppc64 with the hash MMU, the lockless hash fault > > handler relies on that, as it will use the deposited page table once it > > walks the PMD. Note that ppc64 has proper memory barriers in place to > > make this work correctly. > > > > However, move_pages_huge_pmd() sets the destination PMD before > > depositing the page table. Consequently, a concurrent hash fault can > > dereference a NULL page table. An unprivileged use"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH 4/4] tests/qtest/cxl: Cover writes to read-only mailbox registers",
+      "author": "Kevin Huang",
+      "date": "2026-12-22T08:49:57Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222084853.99230-5-kevinhuan@nvidia.com/",
+      "snippet": "Use the q35 Type-3 topology to exercise writes to read-only mailbox registers through MMIO. Toggle a capability bit with a DWORD write and check that Mailbox Capabilities retains its original value. Write a QWORD to Background Command Status, then check both DWORDs before a QWORD read can refresh the register from CCI state. Run separate byte and word tests for Capabilities and both Status registers so each access is exercised independently. AI-used-for: tests Signed-off-by: Kevin Huang --- tests/qtest/cxl-test.c | 116 +++++++++++++++++++++++++++++++++++++++++ 1 file changed, 116 insertions(+) diff --git a/tests/qtest/cxl-test.c b/tests/qtest"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH 3/4] hw/cxl: Ignore byte and word writes to read-only mailbox registers",
+      "author": "Kevin Huang",
+      "date": "2026-12-22T08:49:47Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222084853.99230-4-kevinhuan@nvidia.com/",
+      "snippet": "CXL 3.1 section 8.2 allows naturally aligned byte and word accesses to mailbox registers. mailbox_reg_write() dispatches only DWORD and QWORD register writes, so byte and word writes to read-only mailbox registers reach g_assert_not_reached() and abort QEMU. After handling payload accesses, ignore byte and word writes to Mailbox Capabilities, Mailbox Status, and Background Command Status before dispatching by width. Fixes: 464e14ac438e (\"hw/cxl/device: Implement basic mailbox (8.2.8.4)\") Signed-off-by: Kevin Huang --- hw/cxl/cxl-device-utils.c | 6 ++++++ 1 file changed, 6 insertions(+) diff --git a/hw/cxl/cxl-device-utils.c b/hw/cxl/cxl-devic"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH 2/4] hw/cxl: Ignore QWORD writes to Background Command Status",
+      "author": "Kevin Huang",
+      "date": "2026-12-22T08:49:41Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222084853.99230-3-kevinhuan@nvidia.com/",
+      "snippet": "CXL 3.1 section 8.2.8.4.7 defines the Background Command Status fields as read-only. Section 8.2 allows naturally aligned DWORD reads of this 64-bit register. mailbox_mem_writeq() stores the guest value in the register backing array. A subsequent DWORD read can report a guest-written completion percentage. A QWORD read rebuilds the register from CCI state and can hide the write. Use the existing Mailbox Status early return for Background Command Status as well. Fixes: 221d2cfbdb53 (\"hw/cxl/mbox: Add support for background operations\") Signed-off-by: Kevin Huang --- hw/cxl/cxl-device-utils.c | 1 - 1 file changed, 1 deletion(-) diff --git a/hw/"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH 1/4] hw/cxl: Ignore DWORD writes to Mailbox Capabilities",
+      "author": "Kevin Huang",
+      "date": "2026-12-22T08:49:33Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222084853.99230-2-kevinhuan@nvidia.com/",
+      "snippet": "CXL 3.1 section 8.2.8.4.3 defines the Mailbox Capabilities fields as read-only. The Capabilities case in mailbox_mem_writel() reaches the common register store, so a guest can change the doorbell interrupt capability bit and read back the new value. Return from the Capabilities case before the store. Give Control its own break so its writes still reach the common store. Fixes: 464e14ac438e (\"hw/cxl/device: Implement basic mailbox (8.2.8.4)\") Signed-off-by: Kevin Huang --- hw/cxl/cxl-device-utils.c | 4 ++-- 1 file changed, 2 insertions(+), 2 deletions(-) diff --git a/hw/cxl/cxl-device-utils.c b/hw/cxl/cxl-device-utils.c index e150d74..9665144 "
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "[PATCH 0/4] hw/cxl: Ignore writes to read-only mailbox registers",
+      "author": "Kevin Huang",
+      "date": "2026-12-22T08:49:21Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222084853.99230-1-kevinhuan@nvidia.com/",
+      "snippet": "In the emulated CXL Type-3 mailbox, guest writes can change the read-only Mailbox Capabilities and Background Command Status registers. Byte and word writes to the read-only mailbox registers can also abort QEMU. Patches 1 and 2 ignore the DWORD write to Mailbox Capabilities and the QWORD write to Background Command Status. Patch 3 ignores byte and word writes to Capabilities and both Status registers. Patch 4 adds qtests for these cases. Patch 4 adapts the q35 mailbox fixture from the DWORD-write series [1]. Both series can be applied independently. Once either series lands, the other can share the mailbox fixture already in the tree. All ei"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH 19/28] mm/shmem: don't splice zeros for a hole filled by a racing write",
+      "author": "Baolin Wang",
+      "date": "2026-12-22T07:12:49Z",
+      "url": "https://lore.kernel.org/linux-cxl/8eefdba2-9534-4964-a08d-295ba540d21c@linux.alibaba.com/",
+      "snippet": "On 12/17/26 3:39 PM, Gregory Price (Meta) wrote: > On 2026-12-16 21:03 +0100, David Hildenbrand (Arm) wrote: >> When shmem_file_splice_read() finds a hole, it splices the zero page up >> to i_size. It runs without i_rwsem; therefore, it re-reads i_size after >> looking up the folio. If the file was truncated concurrently, it will >> not return zeros beyond EOF. >> >> However, a concurrent write can fill the hole and grow the file after >> the folio lookup. Consequently, we splice zeros up to the new i_size, >> within the hole's page, instead of the data that was just written, >> although these bytes were never zero: they were either beyond EO"
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH 1/2] hw/cxl: Handle DWORD writes to the mailbox Command Register",
+      "author": "Kevin Huang",
+      "date": "2026-12-22T06:46:15Z",
+      "url": "https://lore.kernel.org/linux-cxl/20261222064557.71974-1-kevinhuan@nvidia.com/",
+      "snippet": "> Why not fix it in maibox_mem_writel()? Good point. In v2 I'll keep the size dispatch in mailbox_reg_write() and handle the two Command Register offsets in mailbox_mem_writel(). > The reg_state32 and reg_state64 arrays are in a union. I'll keep the deposit64() update there. On a big-endian host, a plain reg_state32[] store at the low DWORD offset would update the upper half of the uint64_t used for command dispatch."
+    },
+    {
+      "source": "lore/linux-cxl",
+      "domain": "PCIe",
+      "title": "Re: [PATCH 18/28] mm/shmem: don't pin inodes in the huge shrinker without __GFP_FS",
+      "author": "Baolin Wang",
+      "date": "2026-12-22T06:29:52Z",
+      "url": "https://lore.kernel.org/linux-cxl/5a03f36d-ae2d-4db7-bbe9-33f6be7c1444@linux.alibaba.com/",
+      "snippet": "On 12/17/26 4:03 AM, David Hildenbrand (Arm) wrote: > shmem_alloc_and_add_folio() unconditionally calls > shmem_unused_huge_shrink() when running out of space to split large folios > beyond i_size. > > However, as it doesn't check for __GFP_FS, shmem_unused_huge_shrink() might > drop the last reference to an inode. Eviction then waits for swapoff (or, > since commit 8f59173b5ca3 (\"mm/shmem: hold off eviction in > shmem_writeout()\"), writeout) of that inode, which might in turn wait for > us. > > For example, the loop worker of a tmpfs-backed loop device used for swap > can trigger this. > > Let's fix it by not grabbing temporary inode referen"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "Revert \"usb: pci-quirks: always assert xHCI OS ownership\"",
+      "author": "Mario Limonciello",
+      "date": "2026-12-19T08:16:43Z",
+      "url": "https://github.com/torvalds/linux/commit/b8aedefa151e1ed1e9bfae116f751307173fa179",
+      "snippet": "This has caused some unexplainable cases that the system warm resets from S5. This reverts commit 5550405351199fe78f4a3cd606c07f5ad7220e1b. Cc: stable@kernel.org Fixes: 555040535119 (\"usb: pci-quirks: always assert xHCI OS ownership\") Reported-by: Philipp Plocke <philipp.plocke@delta4.net> Closes: https://lore.kernel.org/linux-usb/323f7fe3-6fbf-45ed-8665-313753e45dd6@delta4.net/ Reported-by: Augusto Caringi <acaringi@redhat.com> Closes: https://bugzilla.redhat.com/show_bug.cgi?id=2596433 Tested-by: Philipp Plocke <philipp.plocke@delta4.net> Sig"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: fix NULL pointer dereference of rhub_port in xhci_urb_enqueue()",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27T12:17:55Z",
+      "url": "https://github.com/torvalds/linux/commit/3a8ea89f018971d8b595ebf61022871d991a0299",
+      "snippet": "xhci_urb_enqueue() checks vdev->rhub_port->link_inactive before queueing a URB, but rhub_port is only set in xhci_setup_addressable_virt_dev() when the device is enabled or addressed. If the virt device is freed and reallocated for an existing usb device, the new virt device has no rhub_port until usb core enables or addresses the device again. This happens for example when the xHC is reset during resume, and xhci_discover_or_reset_device() reallocates the virt device during reset-resume. usb core does not send URBs to the device in this window"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: fix use-after-free for errors mid TD on empty halted rings",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27T12:17:54Z",
+      "url": "https://github.com/torvalds/linux/commit/a8e5706313d8bb3bce0aadd7ccf675cf16f8c34d",
+      "snippet": "If a TD with an error mid TD is followed by an event that doesn't point to that TD, handle_tx_event() gives back the TD with xhci_dequeue_td(). If this was the last TD of the URB, the URB is given back and the TD, part of the freed urb_priv, is freed with it. If the TD list is then empty and the endpoint is halted, handle_tx_event() jumps to check_endpoint_halted and passes the now dangling td pointer to xhci_handle_halted_endpoint(), which adds it to the endpoint's cancelled TD list. This causes a use-after-free and corrupts the cancelled TD l"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "usb: xhci: Demote isoch buffer overrun message to debug level",
+      "author": "Alex Kononov",
+      "date": "2026-11-27T12:17:53Z",
+      "url": "https://github.com/torvalds/linux/commit/dfc1860a283ceb44abe1a2b7b98a3047dad5bc0e",
+      "snippet": "An isochronous Buffer Overrun event means the device sent more data than the TD could hold. This is triggered by the device, not by a driver bug, and the error is already reported to the class driver as -EOVERFLOW in iso_frame_desc[].status. Logging it with xhci_warn() can flood the kernel log. A USB S/PDIF adapter (262a:9123) whose S/PDIF input loses its signal produces this event on nearly every microframe, about 7,200 messages per second, keeping systemd-journald busy at 100% of a CPU. Use xhci_dbg() like the other device-triggerable complet"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "usb: xhci: tegra: Fix missing semi-colon",
+      "author": "Jon Hunter",
+      "date": "2026-11-27T12:17:52Z",
+      "url": "https://github.com/torvalds/linux/commit/972454cf4ecb645ab411c15d3e9809cd72877065",
+      "snippet": "Commit 6d45e9556d4a (\"usb: xhci: standardize multi bit-field macros\") updated the Tegra XHCI driver replacing the HC_LENGTH() macro with the FIELD_GET() macro, but in doing so dropped the trailing semi-colon. This still compiled because the comma operator joined the assignment with the following polling expression. Replace the comma with a semicolon to make them separate statements. Fixes: 6d45e9556d4a (\"usb: xhci: standardize multi bit-field macros\") Signed-off-by: Jon Hunter <jonathanh@nvidia.com> Signed-off-by: Mathias Nyman <mathias.nyman@l"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: sideband: check virt device under xhci lock when stopping endpoints",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27T12:17:51Z",
+      "url": "https://github.com/torvalds/linux/commit/b40b739367e87f7758be421c64edb09bd9137b5b",
+      "snippet": "Start work to protect sideband API functions against the xhci driver freeing or reallocating the virt device (vdev) in the middle of an API call. Make the following sideband API calls hold xhci->lock while validating the vdev and its endpoint, and while queueing the stop endpoint command: xhci_sideband_unregister() xhci_sideband_stop_endpoint() xhci_sideband_remove_endpoint() Locking changes are still needed in several xhci 'core' driver vdev free paths before the above calls are fully serialized against vdev free. Cases involve xHC reset in re"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: sideband: avoid use-after-free of stale virt device pointer",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27T12:17:50Z",
+      "url": "https://github.com/torvalds/linux/commit/425f5e122911bb28dbeb4cdfe3b513ea24efa689",
+      "snippet": "The sideband structure caches vdev, an xhci_virt_device pointer that the xhci driver may free and reallocate while the sideband is still registered, leaving the sideband with a dangling sb->vdev pointer. This can happen during resume, either when the xhci driver detects xHC power loss and resets the xHC, freeing all virt devices without informing class drivers, or during reset-resume when usb core re-enumerates the device and xhci frees and allocates a new virt device. Store the usb_device pointer (udev) instead. It stays valid across reset-res"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: Fix reporting incorrect supported speeds in roothub BOS descriptor",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27T12:17:49Z",
+      "url": "https://github.com/torvalds/linux/commit/1894b7bc3024accc95adc83cd07df576ddecd391",
+      "snippet": "xhci driver can show incorrect supported speeds for roothub ports if the xHC controller lists several port protocol capabilities with the same revision but with different supported speeds. AMD xHCI 1022:149c lists several port protocol capabilities with the same USB 3.1 revision. Some of these capabilities report that a set of ports only support 5Gbps, while other capabilities report their ports support both 5Gbps and 10Gbps. xhci_create_usb3x_bos_desc() builds the root hub SSP capability from one port capability only: the first one with the hi"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: Give back URB under lock in xhci_urb_dequeue()",
+      "author": "Chien Kun Niu",
+      "date": "2026-11-27T12:17:48Z",
+      "url": "https://github.com/torvalds/linux/commit/2249ae4ff9bda7eb7ed6899c2a5cac53db40b2d8",
+      "snippet": "Before commit 36dc01657b49 (\"usb: host: xhci: Support running urb giveback in tasklet context\") set HCD_BH, usb_hcd_giveback_urb() ran urb->complete() synchronously, so xHCI had to drop xhci->lock before giving back an URB. That commit updated xhci_giveback_urb_in_irq() to keep xhci->lock held across usb_hcd_giveback_urb(), covering normal completions, xhci_process_cancelled_tds(), and xhci_hc_died(), while the open-coded err_giveback path in xhci_urb_dequeue() was missed. Dropping xhci->lock between usb_hcd_unlink_urb_from_ep() and usb_hcd_giv"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "xhci: check for halted host before accessing virt devices in xhci_check_args()",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27T12:17:47Z",
+      "url": "https://github.com/torvalds/linux/commit/7d692f99a9e918867c6d8b273608ef426fd715c2",
+      "snippet": "xhci_resume() may halt and reset xHC. It then frees all virt devices without holding xhci->lock, before the host is reinitialized and started again. xhci_check_args() reads xhci->devs[udev->slot_id], and only checks for a halted host after it has dereferenced the virt device. If an URB is submitted while the virt devices are freed, this can lead to a NULL pointer dereference, or a use-after-free of a virt device whose rings and contexts were already freed. This is possible during runtime resume. Userspace can allow a device opened via usbfs to "
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "usb: xhci: Fix ep0 maxpacket update on enabled slots",
+      "author": "Michal Pecio",
+      "date": "2026-11-27T12:17:46Z",
+      "url": "https://github.com/torvalds/linux/commit/e214556a001aa4c5b4e6597acb20a3007e6a763d",
+      "snippet": "A slot in Enabled state has uninitialized output contexts; it doesn't need and cannot accept Evaluate Context command. Attempting the command only results in a (harmless) warning, observed when core uses \"old scheme\" on a full-speed device: WARN: invalid context state for evaluate context command. This problem doesn't seem to have existed before ep0 update was moved from urb_enqueue() to endpoint_reset(). USB core doesn't use URBs before enable_device() or address_device(), but it may call endpoint_reset() on ep0. A more serious bug has been id"
+    },
+    {
+      "source": "linux/drivers/usb/host",
+      "domain": "xHCI",
+      "title": "usb: pci-quirks: abort xHCI handoff if MMIO is inaccessible",
+      "author": "Haowen Bai",
+      "date": "2026-09-14T02:27:43Z",
+      "url": "https://github.com/torvalds/linux/commit/187b32cd9db4d514b3062ac6647c105ef6a12d15",
+      "snippet": "The xHCI early handoff quirk polls the BIOS ownership, CNR, and HALT bits with readl_poll_timeout_atomic(). Unlike xhci_handshake(), handshake() does not treat an all-ones read as an inaccessible controller. If the controller becomes inaccessible, readl() can return U32_MAX. The CNR bit then never clears, and the atomic poll keeps retrying. The atomic poll budget is decremented using the requested delay and loop iterations, but not the time spent in readl(). Slow failed MMIO reads can therefore keep the PCI hotplug thread spinning far beyond th"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge tag 'trace-v7.5' of git://git.kernel.org/pub/scm/linux/kernel/git/trace/linux-trace",
+      "author": "Linus Torvalds",
+      "date": "2026-12-23T21:53:59Z",
+      "url": "https://github.com/torvalds/linux/commit/9a88e54b751d5e6e155aee61bcae29cef695724c",
+      "snippet": "Pull tracing updates from Steven Rostedt: - Disable named histogram triggers Named histogram triggers were added in 2016 to allow a user to associate events with common fields (like netif_receive_skb and netif_rx), and have a histogram that covers both events. Today, nobody I know uses this feature as synthetic events and eBPF can easily do this and has much better documentation and tooling around it. Unfortunately, the named triggers have their hooks all over the histogram and trigger code where it complicates the design. Worse yet, since thes"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge tag 'drm-next-2026-12-21' of https://gitlab.freedesktop.org/drm/kernel",
+      "author": "Linus Torvalds",
+      "date": "2026-12-22T19:33:29Z",
+      "url": "https://github.com/torvalds/linux/commit/361e242db296dd387eda145115d146b65919e665",
+      "snippet": "Pull drm updates from Dave Airlie: \"Highlights: - AMD has the start of support for new GFX 13 GPUs - Intel xe enables Crescent Islands support - there is a massive refactoring around the atomic commit interface to support better atomic state reset - msm adds some new GPUs and DP MST - panthor adds support for mali v15 Otherwise it's just lots of changes in lots of places. Details: new driver: - GlandaGPU driver rust/core: - in place Vec element initialisation - pci: sr-iov lifecycle and PF/VF data sharing - pci sample driver and VFIO prereqs - "
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge tag 'net-next-7.5' of git://git.kernel.org/pub/scm/linux/kernel/git/netdev/net-next",
+      "author": "Linus Torvalds",
+      "date": "2026-12-22T16:20:13Z",
+      "url": "https://github.com/torvalds/linux/commit/d24a68d5c00ee1f25656a93ce21439f8d5b9f690",
+      "snippet": "Pull networking updates from Jakub Kicinski: \"Core & protocols: - Ongoing rtnl_lock narrowing: - tap: do not hold RTNL in open(), release() and queue ioctls - Add the first part of the QUIC protocol implementation, primarily for in-kernel network storage and filesystems. Only infrastructure and core components for now, the sockets are not functional yet. - Support BIG TCP (> 64kB skbs) in IP tunnels. - Add a SO_PASSCRED_THREAD socket option for AF_UNIX that delivers the sending thread's TID instead of the thread-group leader's PID. - Improve er"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge tag 'acpi-7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/rafael/linux-pm",
+      "author": "Linus Torvalds",
+      "date": "2026-12-21T22:27:41Z",
+      "url": "https://github.com/torvalds/linux/commit/f98eaedb6744f219df642469f4ff920f1e18b14a",
+      "snippet": "Pull ACPI support updates from Rafael Wysocki: \"The most significant part of this material is the ACPICA code update covering the 20260930 upstream release and multiple fixes on top of it. The most interesting changes in the 20260930 release are also fixes, although it includes a few new definitions and a debug output improvement. In addition to the above there are fixes and cleanup of the core ACPI device enumeration code, sysfs interface, ACPI device properties handling, ACPI power management, ACPI PCI root handling, and FPDT table parsing. T"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge tag 'vfs-7.5-rc1.procfs' of git://git.kernel.org/pub/scm/linux/kernel/git/vfs/vfs",
+      "author": "Linus Torvalds",
+      "date": "2026-12-21T03:47:01Z",
+      "url": "https://github.com/torvalds/linux/commit/97fbce3c66002fb8ac4fb66c25050b1bb7ce19d7",
+      "snippet": "Pull procfs updates from Christian Brauner: \"This contains the procfs work for this cycle. Most of it moves procfs to what kernfs does so that removing a /proc entry doesn't wait for readers or writers that fault on their buffer anymore. - Move procfs to what kernfs does remove_proc_entry() waits until every call into the entry has returned. For a seq_file entry that includes the copy to userspace in seq_read_iter(). And ->proc_read(), ->proc_write() and ->proc_ioctl() copy to and from userspace themselves. Readers and writers can make a page f"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge tag 'vfs-7.5-rc1.lookup' of git://git.kernel.org/pub/scm/linux/kernel/git/vfs/vfs",
+      "author": "Linus Torvalds",
+      "date": "2026-12-21T02:08:13Z",
+      "url": "https://github.com/torvalds/linux/commit/4d9ad90f404f91bf52b8d398c006f6f6bfc136a9",
+      "snippet": "Pull vfs lookup updates from Christian Brauner: \"This contains the lookup and dcache work for this cycle. Note that the work to refuse files on pseudo filesystems as backing files is in here as well because it builds on the d_real() changes: - Refuse files on pseudo filesystems as backing files Add SB_I_PSEUDO so a filesystem can state that its regular files are kernel interfaces and must not be used to store data. Loop, zloop, the nvme target's file backend, the scsi target's fileio backend, fuse passthrough, the usb mass storage gadget, erofs"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "xHCI",
+      "title": "Revert \"usb: pci-quirks: always assert xHCI OS ownership\"",
+      "author": "Mario Limonciello",
+      "date": "2026-12-19T08:16:43Z",
+      "url": "https://github.com/torvalds/linux/commit/b8aedefa151e1ed1e9bfae116f751307173fa179",
+      "snippet": "This has caused some unexplainable cases that the system warm resets from S5. This reverts commit 5550405351199fe78f4a3cd606c07f5ad7220e1b. Cc: stable@kernel.org Fixes: 555040535119 (\"usb: pci-quirks: always assert xHCI OS ownership\") Reported-by: Philipp Plocke <philipp.plocke@delta4.net> Closes: https://lore.kernel.org/linux-usb/323f7fe3-6fbf-45ed-8665-313753e45dd6@delta4.net/ Reported-by: Augusto Caringi <acaringi@redhat.com> Closes: https://bugzilla.redhat.com/show_bug.cgi?id=2596433 Tested-by: Philipp Plocke <philipp.plocke@delta4.net> Sig"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "net: wwan: core: don't expose ports before their driver is ready",
+      "author": "Loic Poulain",
+      "date": "2026-12-10T15:59:19Z",
+      "url": "https://github.com/torvalds/linux/commit/30c32ed49bb6dd9c786612372ae651273ebf1919",
+      "snippet": "Since it was added, wwan_create_port() registers the port device, so the port can be opened and started before the function returns. Port drivers only store the returned port pointer after that, and their RX and TX completion paths read it from that field. A port opened in this window can complete a transfer while the field is still NULL, e.g. in mhi_wwan_ctrl: CPU 0                               CPU 1 =====                               ===== mhi_wwan_ctrl_probe() port = wwan_create_port(); open() write() -> mhi_wwan_ctrl_tx() mhi_ul_xfer_cb()"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "Merge branches 'acpi-scan', 'acpi-glue', 'acpi-sysfs' and 'acpi-property'",
+      "author": "Rafael J. Wysocki",
+      "date": "2026-12-18T21:45:24Z",
+      "url": "https://github.com/torvalds/linux/commit/97265f20b31bc4eb6eb8e37c1954eef852f093e6",
+      "snippet": "Merge updates of the core ACPI device enumeration code, ACPI sysfs interface, and ACPI device properties handling code for 7.5-rc1: - Skip acpi_scan_dep_init() during ACPI processor object registration (Hans de Goede) - Simplify ACPI companion lookup for specific device types (Rafael Wysocki) - Expose BDAT data region via sysfs and address multiple issues in the ACPI sysfs interface (Jamie Nguyen) - Fix acpi_object_path() return value and simplify ACPI object path handling with the help of __free() (Rafael Wysocki) - Do not free embedded subnod"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "BackMerge tag 'v7.4-rc6' into drm-next",
+      "author": "Dave Airlie",
+      "date": "2026-12-11T05:04:22Z",
+      "url": "https://github.com/torvalds/linux/commit/4a51aea309134b10f3ad8d655b5db6f5f498a15b",
+      "snippet": "Backmerge rc6 for msm merge. Signed-off-by: Dave Airlie <airlied@redhat.com>"
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "usb: hcd: Cancel BH giveback works on removal",
+      "author": "Michal Pecio",
+      "date": "2026-10-30T06:21:29Z",
+      "url": "https://github.com/torvalds/linux/commit/9c50cfb39a4b73ba5eba4ec822d46bb1f2f84d88",
+      "snippet": "Turns out, we do actually need to flush them, because workers use the 'high_prio_bh' and 'low_prio_bh' members of 'usb_hcd' for a brief time after all URBs are completed, to track pending completions and possibly reschedule themselves - see usb_giveback_urb_bh() implementation. Flushing would suffice if the works don't reschedule themselves, but cancel_work_sync() is more robust against stray completions. Syzbot hit this issues twice, but not reproducibly yet. I needed a 3ms delay in usb_giveback_urb_bh() to get reliable UAF after unbinding an "
+    },
+    {
+      "source": "linux/drivers/usb",
+      "domain": "USB",
+      "title": "usb: core: hcd: Skip PHY rollback on failed autoresume",
+      "author": "Cunhao Lu",
+      "date": "2026-11-06T09:28:26Z",
+      "url": "https://github.com/torvalds/linux/commit/9d8f8d4d28261bd122afa458d5fabd3323b94c79",
+      "snippet": "hcd_bus_resume() resumes the root-hub PHYs only for non-automatic PM events, but its failure path suspends them unconditionally. A failed autoresume therefore drops PHY power references without a matching acquisition. If wakeup is disabled for the controller, it can also drop PHY initialization references. Subsequent cleanup can then report unbalanced regulator disables. Guard the failure-path PHY suspend with !PMSG_IS_AUTO(msg), matching the condition used for PHY resume. Fixes: 178a0bce05cb (\"usb: core: hcd: integrate the PHY wrapper into the"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge tag 'irq-msi-2026-12-23' of git://git.kernel.org/pub/scm/linux/kernel/git/tip/tip",
+      "author": "Linus Torvalds",
+      "date": "2026-12-24T01:48:58Z",
+      "url": "https://github.com/torvalds/linux/commit/ace23c2e3737873f53407ab49b34d6b8d88084c8",
+      "snippet": "Pull MSI updates from Thomas Gleixner: \"Updates for the [PCI] MSI subsystem: - Prevent stale setup data for MSI-X descriptors The on stack MSI descriptor which is used to instantiate all requested MSI-X entries is fully initialized before the loop and only partially updated inside of the loop. This can cause stale data during the iteration so that virtual descriptors end up with a wrong configuration. Move the initialization inside the loop to prevent this. - Add disable_irq_noflush() and provide support for it in the MSI layer. disable_irq() m"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge tag 'pci-v7.5-changes' of git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci",
+      "author": "Linus Torvalds",
+      "date": "2026-12-23T23:32:35Z",
+      "url": "https://github.com/torvalds/linux/commit/82b2a2eebcde98efd5791b269cb9b037b57da4f9",
+      "snippet": "Pull PCI updates from Bjorn Helgaas: \"Enumeration: - Lower the entire hierarchy's Max_Payload_Size to match a device's Max_Payload_Size Supported (including below switches and across multi-function devices) to prevent Malformed TLPs, and drop Meson's unsafe driver-specific MPS setup (Hans Zhang) - Configure Root Port Max_Payload_Size after scanning its hierarchy so it can be raised when supported, and limit Max_Read_Request_Size (updating saved state) when a newly added device cannot match an immutable upstream MPS (Niklas Cassel) - Move CardBu"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge tag 'fbdev-for-7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/deller/linux-fbdev",
+      "author": "Linus Torvalds",
+      "date": "2026-12-23T23:08:24Z",
+      "url": "https://github.com/torvalds/linux/commit/c45b73cd9ffad7f15712c9bc735a967c8f14e7b8",
+      "snippet": "Pull fbdev updates from Helge Deller: \"Major changes: - xilinxfb: Remove this driver - viafb: Support more low resolution modes, fix slab-out-of-bounds reads Features: - Bootstrap Voodoo Banshee cards even on EFI machines Fixes: - kyro, fbmon: Prevent division by zero - cirrusfb: Fix overflow in the video memory check - omapfb: memory accounting fixes - radeonfb: Fix display mode selection - pvr2fb, nvidia, cirrusfb, sunxvr1000, mmpfb, atyfb, aty128fb, ssd1307fb: release resources (PCI, colormap, memory, PWM) on probe failure or removal - matro"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge tag 'liveupdate-v7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/liveupdate/linux",
+      "author": "Linus Torvalds",
+      "date": "2026-12-22T20:43:44Z",
+      "url": "https://github.com/torvalds/linux/commit/204d9a62039b78714199e4e77b03d07618af1f3e",
+      "snippet": "Pull liveupdate updates from Mike Rapoport: \"KHO: - Fix KHO bootmem sizing so that it won't count the same reserved memory twice - Drop the handover if preserved memory could not be reserved in memblock to avoid freeing that memory to the page allocator while its user still expects to restore it - A preservation split at a NUMA node boundary is only partially restored. Take the order of each chunk from the preservation itself - Fix accounting of KHO bootmem in CmaTotal and in /proc/zoneinfo - Enable KHO on 64-bit RISC-V - Document that KHO is a"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge tag 'driver-core-7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/driver-core/driver-core",
+      "author": "Linus Torvalds",
+      "date": "2026-12-22T19:27:02Z",
+      "url": "https://github.com/torvalds/linux/commit/f2ff61f518c31c511059a2891418024190ad34ae",
+      "snippet": "Pull driver core updates from Danilo Krummrich: \"Compiler attributes: - Add __must_init attribute to diagnose missing field initializers; teach checkpatch, kernel-doc and Sphinx to recognize __must_init - Apply __must_init to bus and class names, the probe and id_table fields of struct auxiliary_driver and the mandatory firmware upload callbacks Core: - Prevent concurrent deferred probes from triggering each other in a loop and delaying boot - Synchronize bus_remove_driver() with dev_driver_uevent() so the driver stays alive while its name is r"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/misc'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:08Z",
+      "url": "https://github.com/torvalds/linux/commit/071015ee3d5a98e7b89bbce76b6c5fc854d38f43",
+      "snippet": "- Add Realtek 8126 to VPD denylist, since its VPD apparently contains invalid data (Hans Zhang) - Encapsulate pcie_link_speed[] by using pcie_get_link_speed() instead (Hans Zhang) * pci/misc: PCI: Make pcie_link_speed[] private to probe.c PCI: mediatek: Use pcie_get_link_speed() PCI: tegra264: Use pcie_get_link_speed() PCI: Convert remaining core pcie_link_speed[] users PCI: Use pcie_get_link_speed() in pci.c PCI/VPD: Add Realtek 8126 to VPD denylist # Conflicts: #\tdrivers/pci/vpd.c"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/controller/misc'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:02Z",
+      "url": "https://github.com/torvalds/linux/commit/0c007dd6192043d469c5afd6a294b3ee7cd695b1",
+      "snippet": "- Set .owner in cadence, designware, rcar, and rockchip pci_epc_ops structs so module isn't unpinned while endpoint controller reference is held and to prepare for Clang require_explicit_initialization (Ian Rogers) * pci/controller/misc: PCI: endpoint: Set .owner = THIS_MODULE in remaining pci_epc_ops PCI: cadence: Set .owner = THIS_MODULE in cdns_pcie_epc_ops"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/controller/vmd'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:01Z",
+      "url": "https://github.com/torvalds/linux/commit/640ab43faaaab9bd7dea2c088b19194b7bb5a101",
+      "snippet": "- Move bus enumeration, CFGBAR init, MEMBAR init, bus creation to helper functions (Szymon Durawa) - Add support for second root bus under VMD (Szymon Durawa) - Free MSI-X IRQs before cleaning up SRCU in vmd_remove() to prevent srcu_read_lock() using a destroyed SRCU struct (Lee Jones) * pci/controller/vmd: PCI: vmd: Free MSI-X IRQs before cleaning up SRCU in vmd_remove() PCI: vmd: Add support for second rootbus under VMD PCI: vmd: Convert bus, busn_start and sysdata to an array PCI: vmd: Replace hardcoded values with enum and defines PCI: vmd:"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/controller/rzg3s-host'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:01Z",
+      "url": "https://github.com/torvalds/linux/commit/e7550754326a0f1d0cdc2835eb3709c0f3159ff2",
+      "snippet": "- Track the controller suspend state to avoid unbalancing refcounted resources (Claudiu Beznea) - Reorder .probe() so clocks are enabled before reset is deasserted per hardware spec (Claudiu Beznea) - Remove runtime PM from .suspend_noirq() and .resume_noirq() and rely on generic power domain callbacks to power the device off and on (Claudiu Beznea) - Set up IRQ domain and related data before installing IRQ handler (Claudiu Beznea) - Drop read-modify-write for RW1C registers to avoid clearing unwanted bits (Claudiu Beznea) * pci/controller/rzg3"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/controller/rcar-host'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:01Z",
+      "url": "https://github.com/torvalds/linux/commit/c0c0f87336d0c1a237bfab50a57003aee30211ba",
+      "snippet": "- Release temporary device tree node reference (Yuho Choi) - Validate IO/MEM resource count in DT 'ranges' property (Marek Vasut) - Free MSI IRQs to fix leaks on MSI enable path (Marek Vasut) * pci/controller/rcar-host: PCI: rcar-host: Free MSI IRQs on error PCI: rcar-host: Validate IO/MEM resource count in DT ranges property PCI: rcar: Release temporary device tree node reference"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/controller/rockchip'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:00Z",
+      "url": "https://github.com/torvalds/linux/commit/ccd5be96402a37fd57f68602d76a75a0801a67cb",
+      "snippet": "- Enable async probe so link training on an empty slot doesn't stall other drivers' probes, which avoids tuning failures when UHS-I / SD switches to 1.8 V (Igor Velkov) * pci/controller/rockchip: PCI: rockchip-host: Enable async probe by default"
+    },
+    {
+      "source": "linux/drivers/pci",
+      "domain": "PCIe",
+      "title": "Merge branch 'pci/controller/mt7621'",
+      "author": "Bjorn Helgaas",
+      "date": "2026-12-22T19:19:00Z",
+      "url": "https://github.com/torvalds/linux/commit/13911e94f025b6dcf6c3a6caacf643ace085f0b6",
+      "snippet": "- Fix reset control leak on PHY initialization failure (Sreeraj S Kurup) - Release port reset controls on host registration failure (Yige Jiang) * pci/controller/mt7621: PCI: mt7621: Release port reset controls on host registration failure PCI: mt7621: Fix reset control leak on PHY initialization failure"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "Merge branches 'acpi-scan', 'acpi-glue', 'acpi-sysfs' and 'acpi-property'",
+      "author": "Rafael J. Wysocki",
+      "date": "2026-12-18T21:45:24Z",
+      "url": "https://github.com/torvalds/linux/commit/97265f20b31bc4eb6eb8e37c1954eef852f093e6",
+      "snippet": "Merge updates of the core ACPI device enumeration code, ACPI sysfs interface, and ACPI device properties handling code for 7.5-rc1: - Skip acpi_scan_dep_init() during ACPI processor object registration (Hans de Goede) - Simplify ACPI companion lookup for specific device types (Rafael Wysocki) - Expose BDAT data region via sysfs and address multiple issues in the ACPI sysfs interface (Jamie Nguyen) - Fix acpi_object_path() return value and simplify ACPI object path handling with the help of __free() (Rafael Wysocki) - Do not free embedded subnod"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "Merge tag 'thunderbolt-for-v7.4-rc5' of ssh://gitolite.kernel.org/pub/scm/linux/kernel/git/westeri/thunderbolt into usb-linus",
+      "author": "Greg Kroah-Hartman",
+      "date": "2026-11-24T07:34:36Z",
+      "url": "https://github.com/torvalds/linux/commit/730acad0b83da0d7b658d99cf87ef979012ec638",
+      "snippet": "Mika writes: thunderbolt: Fixes for v7.4-rc5 This includes the following USB4/Thunderbolt fixes: - Fix XDomain properties change response. - Fix infinite XDomain retry loop in case of ERROR_NOT_READY reply. - Do not remove USB4 port if componend_add() fails. All these have been in linux-next with no reported issues. * tag 'thunderbolt-for-v7.4-rc5' of ssh://gitolite.kernel.org/pub/scm/linux/kernel/git/westeri/thunderbolt: thunderbolt: Keep the USB4 port when component_add() fails thunderbolt: Return -ETIMEDOUT if XDomain peer returns ERROR_NOT_"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "ACPI: glue: Simplify struct acpi_dev_type and its usage",
+      "author": "Rafael J. Wysocki",
+      "date": "2026-11-04T20:14:57Z",
+      "url": "https://github.com/torvalds/linux/commit/e0e0122f628b1de7a8ecd7373cd1e96db03c74a5",
+      "snippet": "All of the current users of struct acpi_dev_type match the device type in their .match() callbacks and all of them use const device type pointers for that which means that the structure can be simplified and used in a more straightforward way. Namely, modify struct acpi_dev_type to contain a const device type pointer instead of the .match() callback and remove the name field from it.  Next, update the users of struct acpi_dev_type to register a separate object of that type for each device type that requires an ACPI companion lookup. Since the r"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "ACPI: glue: Change (un)register_acpi_dev_type() to void functions",
+      "author": "Rafael J. Wysocki",
+      "date": "2026-11-04T20:13:25Z",
+      "url": "https://github.com/torvalds/linux/commit/ae3da129e3ce4ff9737cee86f0f55c53c3017eb4",
+      "snippet": "The register_acpi_dev_type() and unregister_acpi_dev_type() return values are effectively ignored in all cases (either directly or up in the call chain), so make them both void and adjust two callers of register_acpi_dev_type() accordingly. No intentional functional impact. Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com> Link: https://patch.msgid.link/2080936.PYKUYFuaPT@rafael.j.wysocki"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "ACPI: glue: Rename struct acpi_bus_type to acpi_dev_type",
+      "author": "Rafael J. Wysocki",
+      "date": "2026-11-04T20:11:23Z",
+      "url": "https://github.com/torvalds/linux/commit/5a8a240aac4e208818e6a770458216a26f54a89b",
+      "snippet": "The name of struct acpi_bus_type is misleading because that data type is only used for ACPI companion lookup for specific types of devices and it has nothing to do with buses in principle.  Moreover, it clashes with the name of the acpi_bus_type variable (that is a const struct bus_type) which increases the overall confusion. For this reason, rename struct acpi_bus_type to struct acpi_dev_type and rename the related functions and variables accordingly in all of the code using it. No intentional functional impact beyond messaging. Signed-off-by:"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "Merge tag 'usb-7.3-rc4' of git://git.kernel.org/pub/scm/linux/kernel/git/gregkh/usb",
+      "author": "Linus Torvalds",
+      "date": "2026-11-16T15:55:02Z",
+      "url": "https://github.com/torvalds/linux/commit/f11fe7603df07fbb9fa02b0d385c1696c87a6dab",
+      "snippet": "Pull USB/Thunderbolt fixes from Greg KH: \"Here are a bunch of USB (and one Thunderbolt) fixes. Sorry for the delay on them, been stuck in travel hell for a bit and these have been sitting all ready to be merged for too long. Included in here are: - lots of tiny USB fixes found by anthropic scans - usb-serial bugfixes - xhci driver fixes for issues regressions by many people - dwc3 driver fixes for reported problems - some usb gadget driver fixes for reported problems - other minor USB driver fixes Most of these have been in linux-next for weeks"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "thunderbolt: Keep the USB4 port when component_add() fails",
+      "author": "Suyuan Wang",
+      "date": "2026-11-12T09:57:03Z",
+      "url": "https://github.com/torvalds/linux/commit/65f634533c8eacd6e6e8acb38cd905ce11e765ef",
+      "snippet": "When component_add() fails, usb4_port_device_add() unregisters the device but doesn't return: ret = component_add(&usb4->dev, &connector_ops); if (ret) { dev_err(&usb4->dev, \"failed to add component\\n\"); device_unregister(&usb4->dev); } The port was registered just before, so device_unregister() normally drops the last reference and usb4_port_device_release() frees usb4. The function still goes on to set up runtime PM on usb4->dev and returns usb4 to usb4_switch_add_ports(), which stores the stale pointer in port->usb4. When the router is remov"
+    },
+    {
+      "source": "linux/drivers/thunderbolt",
+      "domain": "USB",
+      "title": "thunderbolt: Return -ETIMEDOUT if XDomain peer returns ERROR_NOT_READY",
+      "author": "Mika Westerberg",
+      "date": "2026-11-05T09:32:00Z",
+      "url": "https://github.com/torvalds/linux/commit/a026947e08d65375df593de2d02fbfacdf34b173",
+      "snippet": "The XDomain protocol retries the message when it gets -EAGAIN from the handler. However, this also happens if the remote peer replies with ERROR_NOT_READY as tb_xdp_handle_error() also returns -EAGAIN. This can lead to infinite retry loop. Fix this by returning -ETIMEDOUT in that case. Cc: stable@vger.kernel.org Fixes: 8e1de7042596 (\"thunderbolt: Add support for XDomain lane bonding\") Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>"
+    },
+    {
+      "source": "Phoronix",
+      "domain": "PCIe",
+      "title": "Linux 7.5 IOMMU Fixes A Big NVMe Throughput Regression Since Linux 7.3",
+      "author": "Michael Larabel",
+      "date": "Wed, 23 Dec 2026 07:42:22 -0500",
+      "url": "https://www.phoronix.com/news/Linux-7.5-IOMMU",
+      "snippet": "Standing out among the assortment of different IOMMU driver changes for Linux 7.5 is a core IOMMU patch to address an NVMe throughput drop observed in non-strict mode that is present since Linux 7.3. The patch is also marked for back-porting to the stable Linux 7.3 / 7.4 kernel series in the coming days..."
+    },
+    {
+      "source": "Phoronix",
+      "domain": "PCIe",
+      "title": "Linux Live Update Orchestrator Now Supports Preserving PCI Devices Across Kernel Updates",
+      "author": "Michael Larabel",
+      "date": "Wed, 23 Dec 2026 06:08:38 -0500",
+      "url": "https://www.phoronix.com/news/Linux-7.5-LUO",
+      "snippet": "The Kernel HandOver \"KHO\" and Live Update Orchestrator \"LUO\" improvements have been merged for the Linux 7.5 kernel for that Google-led approach to live kernel updating with Kexec and avoiding the need to reboot the system. New this cycle is the ability to preserve PCI/PCIe devices across kernel updates..."
+    },
+    {
+      "source": "Phoronix",
+      "domain": "USB",
+      "title": "New Media Driver In Linux 7.5 Provides Two More Options For USB HD Video Capturing",
+      "author": "Michael Larabel",
+      "date": "Tue, 22 Dec 2026 15:35:51 -0500",
+      "url": "https://www.phoronix.com/news/Linux-7.5-Media",
+      "snippet": "The media subsystem changes were merged today for the Linux 7.5 kernel. To the V4L2 core code they have finally added standard HDMI/DisplayPort audio controls. Plus there are new sensor drivers, a new HDMI receiver driver, and catching my attention from this media pull is a new USB capture driver..."
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCIe CEM Form Factor Evolution: Supporting the PCIe Technology Ecosystem from PCs to AI and HPC Applications",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pcie-cem-form-factor-evolution-supporting-pcie-technology-ecosystem-pcs-ai-and-hpc",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCI Express® Optical Interconnect: Extending PCIe® Technology Reach for AI, Data Center and HPC Applications",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pci-expressr-optical-interconnect-extending-pcier-technology-reach-ai-data-center-and-hpc",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "Evolving PCIe Technology Use Cases for AI Infrastructure: Performance, Scalability and Connectivity",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/evolving-pcie-technology-use-cases-ai-infrastructure-performance-scalability-and-connectivity",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCIe Technology Evolution Enables the Next Generation of Embedded FPGA Systems",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pcie-technology-evolution-enables-next-generation-embedded-fpga-systems",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "A Conversation with Paul Cassidy, PCI-SIG® US DevCon 2026 Chairperson’s Award Recipient",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/conversation-paul-cassidy-pci-sigr-us-devcon-2026-chairpersons-award-recipient",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCIe® 8.0 Specification, Draft 0.5 Now Available: On Track for 256.0 GT/s Transfer Speeds by 2028",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pcier-80-specification-draft-05-now-available-track-2560-gts-transfer-speeds-2028",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCI-SIG® Developers Conference 2026: Explore Advanced Technologies, Win Exclusive Prizes and Network with Leading Industry Experts",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pci-sigr-developers-conference-2026-explore-advanced-technologies-win-exclusive-prizes-and",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "Implementation of PCIe® 5.0 and 6.0 Architecture in Embedded Applications",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/implementation-pcier-50-and-60-architecture-embedded-applications",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "Scaling AI and Cloud Infrastructure with PCIe SIOV Webinar Q&A",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/scaling-ai-and-cloud-infrastructure-pcie-siov-webinar-qa",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "The PCIe 8.0 Specification, Version 0.3 is Now Available to Members",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pcie-80-specification-version-03-now-available-members",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCI-SIG® Approves iPasslabs as Authorized Test Lab to Provide PCIe® Testing Services to Members in the APAC Region",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pci-sig%C2%AE-approves-ipasslabs-authorized-test-lab-provide-pcie%C2%AE-testing-services-members-apac",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "PCIe 7.0 Specification: Next-Generation Performance to Meet the Needs of Advanced AI Applications Webinar Q&A",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/pcie-70-specification-next-generation-performance-meet-needs-advanced-ai-applications-webinar",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "CompactPCI Serial Upgrades to PCIe® 4.0 Technology for Embedded and Industrial Applications",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/compactpci-serial-upgrades-pcie%C2%AE-40-technology-embedded-and-industrial-applications",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "A Conversation with Sam Kocsis, PCI-SIG® US DevCon 2025 Chairperson’s Award Recipient",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/conversation-sam-kocsis-pci-sig%C2%AE-us-devcon-2025-chairperson%E2%80%99s-award-recipient",
+      "snippet": ""
+    },
+    {
+      "source": "PCI-SIG Blog",
+      "domain": "Specs",
+      "title": "A Conversation with Nat Barbiero, PCI-SIG® US DevCon 2025 Chairperson’s Award Recipient",
+      "author": "PCI-SIG Blog",
+      "date": "",
+      "url": "https://pcisig.com/blog/conversation-nat-barbiero-pci-sig%C2%AE-us-devcon-2025-chairperson%E2%80%99s-award-recipient",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "USB-IF Press Releases",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/pressroom/usb-press-releases",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "Member Press Releases",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/pressroom/member-press-releases",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "USB Implementers Forum (USB-IF) Launches New Conformity Test Program for OEMs/ODMs in Support of EU Common Charger Directive",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/2024-08/USB-IF_IEC%20Conformity%20PR_FINAL_8.27.24%20.pdf",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "USB-IF Announces Publication of New USB4® Specification to Enable USB 80Gbps Performance",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/2022-10/USB-IF%20USB%2080Gbps%20Announcement_FINAL_v2.pdf",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "USB Promoter Group Announces USB4® Version 2.0",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/2022-09/USB%20PG%20USB4%20Version%202.0%2080Gbps%20Announcement_FINAL.pdf",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "USB-IF Announces New Certified USB Type-C® Cable Power Rating Logos",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/2021-09/USB-IF_Cable%20Power%20Rating%20USB4%20Logo%20Announcement_FINAL.pdf",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "Breakthrough Protocol Test Solution for USB4® 120Gb/s Asymmetric Link Analysis",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.teledynelecroy.com/pressreleases/document.aspx?news_id=2294&amp;capid=107&amp;mid=554",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Press",
+      "domain": "Specs",
+      "title": "ASMedia’s USB4® Host Controller ASM4242 Has Passed the USB-IF Certification",
+      "author": "USB-IF Press",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/2024-01/20240129%E3%80%90%E6%96%B0%E8%81%9E%E7%A8%BF%E3%80%91%E7%A5%A5%E7%A2%A9%E7%A7%91%E6%8A%80USB4%E4%B8%BB%E6%8E%A7%E7%AB%AF%E6%99%B6%E7%89%87ASM4242%E9%80%9A%E9%81%8EUSB%E5%8D%94%E6%9C%83%E8%AA%8D%E8%AD%89.pdf",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB4_CTSs_2026_12.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB4_CTSs_2026_12.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB4CV Compliance Test Specification",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb4cv-compliance-test-specification",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB Audio v4.0_1.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB%20Audio%20v4.0_1.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB Audio Devices Release 4.0 and Adopters Agreement",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb-audio-devices-release-40-and-adopters-agreement",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB3CV_XHCICV_CTSs_November_2026.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB3CV_XHCICV_CTSs_November_2026.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "xHCI",
+      "title": "USB3CV and XHCICV Compliance Test Specifications",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb3cv-and-xhcicv-compliance-test-specifications",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "xHCI",
+      "title": "XHSETT 3.0.1.0 Installer.exe",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/XHSETT%203.0.1.0%20Installer.exe",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "xHCI",
+      "title": "XHSETT Test Tool Setup Instruction",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/xhsett-test-tool-setup-instruction",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB Type-C Connector System Software Interface Revision_3.2 OR.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB%20Type-C%20Connector%20System%20Software%20Interface%20Revision_3.2%20OR.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB Type-C® Connector System Software Interface (UCSI) Specification",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb-type-cr-connector-system-software-interface-ucsi-specification",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB-C Source Power Test Specification V1.2 2026 11 04.pdf",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB-C%20Source%20Power%20Test%20Specification%20V1.2%202026%2011%2004.pdf",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB Type-C and Power Delivery Source Power Requirements Compliance Test Specification",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb-type-c-and-power-delivery-source-power-requirements-compliance-test",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB_PD_R3.3_V1.0.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB_PD_R3.3_V1.0.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB Power Delivery",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb-power-delivery",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "usb_32_202206_1.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/usb_32_202206_1.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB 3.2 Revision 1.1 - June 2022",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/usb-32-revision-11-june-2022",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "usb4cv-1.10.0.0.tar__0.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/usb4cv-1.10.0.0.tar__0.zip",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "Linux USB4CV",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/document-library/linux-usb4cv",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB4CV 1.10.0.0 Installer.exe",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB4CV%201.10.0.0%20Installer.exe",
+      "snippet": ""
+    },
+    {
+      "source": "USB-IF Documents",
+      "domain": "Specs",
+      "title": "USB PD3 CTS Q4 2026 OR.zip",
+      "author": "USB-IF Documents",
+      "date": "",
+      "url": "https://www.usb.org/sites/default/files/USB%20PD3%20CTS%20Q4%202026%20OR.zip",
+      "snippet": ""
+    }
+  ]
+}

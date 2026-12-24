@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USB / xHCI / PCIe Daily Radar — 上游补丁与规范每日情报</title>
+  <meta name="description" content="每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。" />
+  <link rel="alternate" type="application/rss+xml" title="USB / xHCI / PCIe Daily Radar RSS" href="feed.xml" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elev: #111827;
+      --bg-card: #131c2e;
+      --bg-card-hover: #182338;
+      --border: #1f2c44;
+      --border-strong: #2d4063;
+      --text: #e6edf7;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --usb: #38bdf8;
+      --xhci: #a78bfa;
+      --pcie: #34d399;
+      --specs: #fbbf24;
+      --high: #f87171;
+      --high-bg: rgba(248, 113, 113, 0.14);
+      --med: #fbbf24;
+      --med-bg: rgba(251, 191, 36, 0.14);
+      --low: #34d399;
+      --low-bg: rgba(52, 211, 153, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #f5f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --usb: #0284c7;
+      --xhci: #7c3aed;
+      --pcie: #059669;
+      --specs: #d97706;
+      --high: #dc2626;
+      --high-bg: rgba(220, 38, 38, 0.10);
+      --med: #d97706;
+      --med-bg: rgba(217, 119, 6, 0.10);
+      --low: #059669;
+      --low-bg: rgba(5, 150, 105, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--pcie);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border-strong);
+      padding-left: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-input, .ctrl-select, .ctrl-btn {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ctrl-input { width: 210px; }
+    .ctrl-input:focus, .ctrl-select:focus { border-color: var(--accent); }
+    .ctrl-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .ctrl-btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); text-decoration: none; }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--usb) 10%, var(--bg-card)), color-mix(in srgb, var(--xhci) 8%, var(--bg-card)) 55%, color-mix(in srgb, var(--pcie) 8%, var(--bg-card)));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+    }
+    .hero-date-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 960px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: color-mix(in srgb, var(--bg-elev) 85%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      line-height: 1.2;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Domain Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Section */
+    .section { margin-bottom: 34px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .b-USB { color: var(--usb); background: color-mix(in srgb, var(--usb) 14%, transparent); border-color: color-mix(in srgb, var(--usb) 30%, transparent); }
+    .b-xHCI { color: var(--xhci); background: color-mix(in srgb, var(--xhci) 14%, transparent); border-color: color-mix(in srgb, var(--xhci) 30%, transparent); }
+    .b-PCIe { color: var(--pcie); background: color-mix(in srgb, var(--pcie) 14%, transparent); border-color: color-mix(in srgb, var(--pcie) 30%, transparent); }
+    .b-Specs { color: var(--specs); background: color-mix(in srgb, var(--specs) 14%, transparent); border-color: color-mix(in srgb, var(--specs) 30%, transparent); }
+    .b-HIGH { color: var(--high); background: var(--high-bg); }
+    .b-MEDIUM { color: var(--med); background: var(--med-bg); }
+    .b-LOW { color: var(--low); background: var(--low-bg); }
+    .b-status { color: var(--text-muted); background: color-mix(in srgb, var(--border) 60%, transparent); }
+
+    /* Grids & Cards */
+    .takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0 0 8px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .card-title a { color: var(--text); }
+    .card-title a:hover { color: var(--accent); }
+    .card-body {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Patch list */
+    .patch-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .patch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .patch-card:hover { border-color: var(--border-strong); }
+    .patch-subsys {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .patch-subject {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      margin: 6px 0 8px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .patch-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .patch-analysis {
+      font-size: 13.5px;
+      color: var(--text);
+      margin: 0;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Spec Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .spec-baseline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--specs);
+      margin-bottom: 8px;
+    }
+
+    /* Watchlist */
+    .watch-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    /* Telemetry */
+    .telemetry-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: var(--low); }
+    .dot-empty { width: 7px; height: 7px; border-radius: 50%; background: var(--med); }
+    .dot-error { width: 7px; height: 7px; border-radius: 50%; background: var(--high); }
+
+    /* Archive bar */
+    .archive-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .archive-item {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .archive-item.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      color: var(--text-dim);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+    footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .ctrl-input { width: 100%; }
+      .hero { padding: 20px; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>USB · xHCI · PCIe RADAR</span>
+        <span class="brand-sub">上游社区补丁与规范每日情报</span>
+      </div>
+      <div class="controls">
+        <select id="issueSelect" class="ctrl-select" aria-label="选择期数"></select>
+        <input id="searchInput" class="ctrl-input" type="search" placeholder="搜索补丁 / 子系统 / 作者 / 规范..." />
+        <a class="ctrl-btn" href="feed.xml" target="_blank" rel="noopener">RSS</a>
+        <a class="ctrl-btn" href="https://github.com/jason-xhy/usb-xhci-pcie-radar" target="_blank" rel="noopener">GitHub</a>
+        <button id="themeToggle" class="ctrl-btn" type="button" title="切换深浅主题">☀️ / 🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="heroSection" class="hero"></section>
+
+    <div class="filter-bar">
+      <div class="pills" id="domainPills">
+        <button class="pill active" data-domain="ALL" type="button">全部领域</button>
+        <button class="pill" data-domain="USB" type="button">USB / USB4 / Type-C</button>
+        <button class="pill" data-domain="xHCI" type="button">xHCI 主控</button>
+        <button class="pill" data-domain="PCIe" type="button">PCIe / CXL</button>
+        <button class="pill" data-domain="Specs" type="button">规范组织</button>
+      </div>
+      <nav class="jump-links" aria-label="页面导航">
+        <a href="#sec-takeaways">核心研判</a>
+        <a href="#sec-patches">上游补丁</a>
+        <a href="#sec-specs">规范组织</a>
+        <a href="#sec-ecosystem">行业生态</a>
+        <a href="#sec-watchlist">关注清单</a>
+        <a href="#sec-archive">往期归档</a>
+      </nav>
+    </div>
+
+    <section class="section" id="sec-takeaways">
+      <div class="section-head">
+        <h2 class="section-title">核心研判与焦点</h2>
+        <span class="section-count" id="takeawayCount"></span>
+      </div>
+      <div class="takeaway-grid" id="takeawaysGrid"></div>
+    </section>
+
+    <section class="section" id="sec-patches">
+      <div class="section-head">
+        <h2 class="section-title">上游社区补丁追踪（Linux Kernel / lore / git）</h2>
+        <span class="section-count" id="patchCount"></span>
+      </div>
+      <div class="patch-list" id="patchesList"></div>
+    </section>
+
+    <section class="section" id="sec-specs">
+      <div class="section-head">
+        <h2 class="section-title">规范组织最新进展（USB-IF / PCI-SIG / xHCI）</h2>
+        <span class="section-count" id="specCount"></span>
+      </div>
+      <div class="spec-grid" id="specsGrid"></div>
+    </section>
+
+    <section class="section" id="sec-ecosystem">
+      <div class="section-head">
+        <h2 class="section-title">行业与硬件生态资讯</h2>
+        <span class="section-count" id="ecoCount"></span>
+      </div>
+      <div class="takeaway-grid" id="ecoGrid"></div>
+    </section>
+
+    <section class="section" id="sec-watchlist">
+      <div class="section-head">
+        <h2 class="section-title">工程师持续关注清单</h2>
+        <span class="section-count" id="watchCount"></span>
+      </div>
+      <div class="watch-list" id="watchList"></div>
+    </section>
+
+    <section class="section" id="sec-telemetry">
+      <div class="section-head">
+        <h2 class="section-title">本期上游数据源遥测</h2>
+        <span class="section-count" id="telemetryCount"></span>
+      </div>
+      <div class="telemetry-wrap" id="telemetryWrap"></div>
+    </section>
+
+    <section class="section" id="sec-archive">
+      <div class="section-head">
+        <h2 class="section-title">每日历史归档</h2>
+        <span class="section-count" id="archiveCount"></span>
+      </div>
+      <div class="archive-list" id="archiveList"></div>
+    </section>
+
+    <footer>
+      <div>USB · xHCI · PCIe Daily Radar · 每日 09:00 (Asia/Shanghai) 自动抓取分析并更新</div>
+      <div>数据源：lore.kernel.org · git.kernel.org · USB-IF · PCI-SIG · Phoronix · LWN</div>
+    </footer>
+  </main>
+
+  <script>
+    window.__INITIAL_DATA__ = {"manifest": {"updated_at": "2026-12-24T14:14:19+08:00", "count": 1, "latest_date": "2026-12-24", "issues": [{"date": "2026-12-24", "headline": "Linux 7.5 PCI 合并落地且支持 Kexec PCI 设备状态保留；xHCI OS 接管补丁因 S5 异常热重启被回退；USB-IF 发布 2026 年 12 月 USB4 CTS", "generated_at": "2026-12-24T14:20:00+08:00", "stats": {"raw_items_scanned": 165, "usb_patches": 6, "xhci_patches": 3, "pcie_patches": 6, "spec_updates": 4, "ecosystem_items": 3}}]}, "latest_issue": {"date": "2026-12-24", "generated_at": "2026-12-24T14:20:00+08:00", "window": "过去 24-72 小时上游社区补丁、Linux 7.5 合并窗口与规范动态", "headline": "Linux 7.5 PCI 合并落地且支持 Kexec PCI 设备状态保留；xHCI OS 接管补丁因 S5 异常热重启被回退；USB-IF 发布 2026 年 12 月 USB4 CTS", "executive_summary": "本期恰逢 Linux 7.5 合并窗口收尾与年末补丁密集评审期：PCI 子系统完成 v7.5 主干合并（含 Live Update Orchestrator 对 PCI/PCIe 设备跨内核热更新保留的支持），同时 pciehp 空槽误判、SR-IOV VF BAR 回滚以及 TDISP/TSM 机密计算接口成为核心争议点。xHCI 侧出现高危回归回退——此前强制声明 OS 所有权的 pci-quirks 补丁因触发 S5 异常热重启被 Mario Limonciello 紧急回退，且 AMD 1022:43ee xHCI 卡死问题仍在追踪。规范组织侧，USB-IF 于 2026 年 12 月刷新 USB4 CTS 与 11 月 XHCICV/USB3CV 规范，PCI-SIG 正沿着 PCIe 7.0 维护更新与 PCIe 8.0 Draft 0.5（256 GT/s）及光互联方向推进。", "stats": {"raw_items_scanned": 165, "usb_patches": 6, "xhci_patches": 3, "pcie_patches": 6, "spec_updates": 4, "ecosystem_items": 3}, "key_takeaways": [{"domain": "xHCI", "impact": "HIGH", "title": "xHCI BIOS-OS 接管策略回退：强制置位 OS Ownership 引发 S5 异常热重启", "summary": "Linux 主线已合并 Mario Limonciello 的回退提交（Cc: stable），撤销 commit 555040535119（always assert xHCI OS ownership）。说明在部分平台固件中，无条件写 xHCI USBLEGSUP OS Owned 位会破坏关机/S5 电源状态机，需重新评估固件交接边界。"}, {"domain": "PCIe", "impact": "HIGH", "title": "Linux 7.5 PCI 主线合入 + LUO 跨 Kexec 保留 PCI/PCIe 设备落地", "summary": "Bjorn Helgaas 的 tags/pci-v7.5-changes 与 liveupdate-v7.5-rc1 相继进入 Linus 主线，云厂商与数据中心可通过 KHO/LUO 在热升级内核时保留 PCI/PCIe 设备上下文，避免整机冷重启，同时 IOMMU 非严格模式下的 NVMe 吞吐回归也迎来修复。"}, {"domain": "USB", "impact": "HIGH", "title": "Type-C / UCSI / Retimer 并发与电源管理缺陷集中暴露", "summary": "过去 48 小时内 linux-usb 集中涌现 UCSI suspend 工作队列竞态、PS883x Retimer 启动期误收 NONE 方向通知导致外接盘掉线、FUSB302 遇到单 Ra 供电线缆死循环切换以及 TPS25750 清中断时机丢事件四类典型一线硬件问题。"}, {"domain": "Specs", "impact": "MEDIUM", "title": "USB-IF 12 月刷新 USB4 CTS，PCI-SIG 稳步推进 PCIe 8.0 Draft 0.5 与光互联", "summary": "USB-IF 近期密集发布 USB4_CTSs_2026_12、XHCICV 2026-11、UCSI Rev 3.2 与 USB PD R3.3 V1.0 合规测试套件；PCI-SIG 在 PCIe 7.0 正式发布后继续推进 PCIe 8.0 Draft 0.5（256 GT/s）及面向 AI/HPC 的光互联与 CEM 形态演进。"}], "upstream_patches": [{"domain": "xHCI", "status": "Merged / Revert", "impact": "HIGH", "subsystem": "drivers/usb/host/pci-quirks.c", "title": "Revert \"usb: pci-quirks: always assert xHCI OS ownership\"", "author": "Mario Limonciello", "date": "2026-12-19", "source": "linux/drivers/usb/host", "url": "https://github.com/torvalds/linux/commit/b8aedefa151e1ed1e9bfae116f751307173fa179", "analysis": "主线紧急回退了此前强制向所有 xHCI 控制器声明 OS 所有权（USBLEGSUP OS Owned Semaphore）的改动（原提交 555040535119），原因是该策略在多台机器上引发了难以解释的 S5 关机后异常热重启问题。该回退已标记 Cc: stable@kernel.org，提醒系统固件/BIOS 工程师：BIOS/SMM 与 OS 间的 xHCI 移交仍存在显著平台差异，切忌在未判定 BIOS Owned 状态或平台 quirk 下强行改写扩展能力寄存器。"}, {"domain": "xHCI", "status": "Bug / Investigation", "impact": "HIGH", "subsystem": "drivers/usb/host/xhci", "title": "Re: [BUG] xHCI hangs in xhci_setup_device() on AMD 1022:43ee", "author": "Michal Pecio", "date": "2026-12-23", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/20261223203749.5568d6b9.michal.pecio@gmail.com/", "analysis": "围绕 AMD 芯片组 xHCI 控制器（PCI ID 1022:43ee）在 xhci_setup_device() 阶段挂死的实机排障仍在推进。测试反馈表明启用候选 quirk 后反而导致控制器永久挂死、拔插无法恢复；Michal Pecio 指出“能稳定复现到永久挂死”反而是定位状态机卡点的重要线索，且旧内核中另有一处导致挂死的 bug 已在最新内核修复，建议基于最新树继续收集含/不含 quirk 的日志以定位命令环或 Address Device 异常。"}, {"domain": "xHCI", "status": "Merged / Fix", "impact": "MEDIUM", "subsystem": "drivers/usb/host/xhci-ring.c", "title": "xhci: fix NULL pointer dereference of rhub_port in xhci_urb_enqueue() & mid-TD UAF on halted rings", "author": "Mathias Nyman", "date": "2026-11-27", "source": "linux/drivers/usb/host", "url": "https://github.com/torvalds/linux/commit/3a8ea89f018971d8b595ebf61022871d991a0299", "analysis": "主线 xHCI 驱动近期两项关键稳定性基线修复：其一修补了 xhci_urb_enqueue() 中访问空指针 rhub_port 的崩溃路径；其二（紧邻提交）修复了端点环在空且处于 halted 状态时，TD 中段错误触发的 use-after-free 缺陷。对于维护 LTS 或下游定制内核的 xHCI 团队，建议核对这两笔修复是否已合入自家分支。"}, {"domain": "PCIe", "status": "Merged / Pull Request", "impact": "HIGH", "subsystem": "drivers/pci", "title": "[GIT PULL] PCI changes for v7.5 (tags/pci-v7.5-changes)", "author": "Bjorn Helgaas", "date": "2026-12-23", "source": "lore/linux-pci", "url": "https://lore.kernel.org/linux-pci/20261223210358.GA4064065@bhelgaas/", "analysis": "Bjorn Helgaas 的 Linux 7.5 PCI 周期核心拉取请求已正式合并入 torvalds/linux（合并提交 82b2a2eebcde），同时配合 irq-msi-2026-12-23 与 liveupdate-v7.5-rc1 进入主干。内容涵盖对齐覆盖规则（PCI: Honor alignment overrides）、资源分配清理、VMD MSI-X/SRCU 卸载顺序修复、Apple PCIe MSI parent IRQ domain 回收、PCI Endpoint NTB 解绑防护及多款 DWC/Qualcomm 控制器更新。"}, {"domain": "PCIe", "status": "Patch / Under Review", "impact": "HIGH", "subsystem": "drivers/pci/hotplug/pciehp", "title": "[PATCH] PCI: pciehp: Avoid false device replacement on empty slots", "author": "Kun An", "date": "2026-12-24", "source": "lore/linux-pci", "url": "https://lore.kernel.org/linux-pci/20261224024222.1638187-1-ankun@uniontech.com/", "analysis": "针对提交 9d573d19547b（检测系统休眠期间设备被替换）暴露的状态机违约：当空槽原本已上电时，__pciehp_enable_slot() 走 'Already enabled' 快速路径直接切入 ON_STATE 而未枚举子设备，导致后续休眠唤醒误判设备被替换。但社区自动化评审（Sashiko）指出当前补丁引入的 device_enumerated 标志存在 5 个边界漏洞（包括休眠期间插卡漏检、非 Function 0 设备忽略及 sysfs remove 状态漂移），预计需要 v2 重构状态判定逻辑。"}, {"domain": "PCIe", "status": "Patch / Discussion", "impact": "HIGH", "subsystem": "drivers/pci/setup-bus.c", "title": "Re: [PATCH] PCI: Keep first-pass assignments when only optional resources fail", "author": "Priyank Rathod / Ilpo Järvinen", "date": "2026-12-23", "source": "lore/linux-pci", "url": "https://lore.kernel.org/linux-pci/20261223195744.2722427-1-rathodpriyank@google.com/", "analysis": "Google 工程师反馈了一个极具代表性的 PCIe 资源分配退化：当某个已禁用的 32 位 Expansion ROM 无法塞入下游端口 32 位窗口时，由于其携带 IORESOURCE_MEM | IORESOURCE_PREFETCH 标志，失败回退逻辑会连带释放已经成功分配的 64 位可预取 SR-IOV VF BAR。Ilpo Järvinen 正与作者讨论如何精确区分可选资源（如 ROM）与核心 VF BAR 的释放策略，对高密 SR-IOV 服务器具有重要实战价值。"}, {"domain": "PCIe", "status": "RFC / Architecture", "impact": "HIGH", "subsystem": "drivers/pci/tsm", "title": "[RFC] CoCo: Use MMIO-based protocols (instead of vmcalls) for guest-host talk & PCI/TSM lock/unlock", "author": "Xu Yilun / Alexey Kardashevskiy / Jason Gunthorpe", "date": "2026-12-24", "source": "lore/linux-pci", "url": "https://lore.kernel.org/linux-pci/85ec21de-0f06-4170-806e-cfd8c556b0ef@amd.com/", "analysis": "机密计算（Confidential Computing）与 PCIe TDISP/IDE 生态的两条关键设计讨论并行推进：一是 Intel/AMD 围绕用通用 MMIO 协议替代各平台私有 vmcall 来传输 TSM 报告与 TDISP 请求的架构 RFC；二是针对 PCI/TSM 是否通过 sysfs（tsm/lock 与 tsm/unlock）暴露直通设备锁定能力，Jason Gunthorpe 明确提出异议，强调应与 SPDM/VFIO 既定共识保持一致，避免引入碎片化用户态接口。"}, {"domain": "PCIe", "status": "Patch / Fix", "impact": "MEDIUM", "subsystem": "drivers/pci/search.c", "title": "Re: [PATCH] PCI: Fix use-after-free race in pci_find_bus()", "author": "Mohamad Raizudeen / Ilpo Järvinen", "date": "2026-12-24", "source": "lore/linux-pci", "url": "https://lore.kernel.org/linux-pci/ayylCmaw7n4HqHwx@raiz/", "analysis": "pci_find_bus() 通过 pci_find_next_bus() 遍历根总线，但后者在返回指针前即释放 pci_bus_sem 锁，使得热拔插或并发注销场景下调用方可能解引用已释放的 pci_bus 对象。Ilpo Järvinen 正跟进该锁生命周期修复，同时另一条评审也在推进 pci_register_host_bridge() 失败路径的 host bridge 双重 put_device() 引用计数修复。"}, {"domain": "PCIe", "status": "Patch v4 / Review", "impact": "MEDIUM", "subsystem": "drivers/net/ethernet/aquantia/atlantic", "title": "Re: [PATCH net v4] net: atlantic: drop redundant PCI state restore in atl_resume_common", "author": "Joshua Warren / Lukas Wunner", "date": "2026-12-23", "source": "lore/linux-pci", "url": "https://lore.kernel.org/linux-pci/aywST1ORDjfDVKUr@wunner.de/", "analysis": "揭示了一个由 PCI 核心改动暴露出的经典驱动反模式：自提交 a2f1e22390ac（PCI/ERR: Ensure error recoverability at all times）之后，PCI 核心不再提前清空 pci_dev->state_saved，导致那些在 suspend 时从未调用 pci_save_state() 却在 resume 时冗余调用 pci_restore_state() 的老旧驱动触发异常。Lukas Wunner 评审通过了精简思路，所有 PCIe 外设驱动都应排查同类冗余恢复调用。"}, {"domain": "USB", "status": "Patch v2 / Fix", "impact": "HIGH", "subsystem": "drivers/usb/core/config.c", "title": "[PATCH v2] usb: core: config: use corrected values for wBytesPerInterval limit", "author": "Stephan Botes", "date": "2026-12-24", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/20261224-b4-usb-config-wbytes-v2-1-511149e025f7@proton.me/", "analysis": "修复 SuperSpeed Endpoint Companion 描述符解析中的边界溢出隐患：usb_parse_ss_endpoint_companion() 在修正越界的 bMaxBurst/bmAttributes 后，仍使用原始未修正描述符计算 wBytesPerInterval 上限。当设备上报 wMaxPacketSize=1024 且异常 bMaxBurst=63 时，上限算得 65536，在 16 位截断下变为 0，导致中断 IN 端点带宽配置异常。该补丁改为基于修正后的 ep->ss_ep_comp 值计算。"}, {"domain": "USB", "status": "Patch Series / Review", "impact": "HIGH", "subsystem": "drivers/usb/typec/ucsi", "title": "[PATCH 0/2] usb: typec: ucsi: Do not run connector work during system suspend & v4 unregister cleanup", "author": "Vladyslav Tymoshchuk / Paul Menzel", "date": "2026-12-24", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/20261224014654.14247-1-tvlad744@gmail.com/", "analysis": "UCSI 子系统同时推进两组电源与生命周期清理补丁：其一防止系统休眠期间 connector work 继续执行并与 ucsi_suspend() 冲突（Paul Menzel 已使用 QEMU mock PPM 配合 pm_test=devices 在 next-20261221 上完成实测验证，v2 将保留 kexec/snapshot 下的 cancel_work_sync 逻辑）；其二（v3->v5）确保在 ucsi_unregister_port() 统一取消工作队列并保持 ucsi->connector 在 altmode 注销完成前有效。"}, {"domain": "USB", "status": "Patch v2 / Hardware Race", "impact": "HIGH", "subsystem": "drivers/usb/typec/mux/ps883x.c", "title": "Re: [PATCH v2 1/2] usb: typec: mux: ps883x: Don't reset a retimer configured by firmware", "author": "Ramón Jesús Miranda Hernández", "date": "2026-12-23", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/CAP08=V1FH6vQA1ofeAHUrjGFbp6DztAw9Nw9hruj9eCx1CH+9w@mail.gmail.com/", "analysis": "Parade PS883x USB4/Type-C Retimer 启动期掉盘的实测复盘极具参考价值：在 19 次带外接盘启动的 28 次 probe 记录中，有 27 次 UCSI 都会先下发一次方向为 NONE 且无 mode 的瞬态通知，16ms~1s 后才送达真实方向。若驱动收到 NONE 就重置固件已配置好的 Retimer，将导致外接 USB 启动盘瞬间断开；需要区分真实拔出与 UCSI 初始化瞬态。"}, {"domain": "USB", "status": "Patch / Fix", "impact": "MEDIUM", "subsystem": "drivers/usb/typec/tcpm/fusb302.c", "title": "[PATCH] usb: typec: fusb302: Don't stop toggling at a lone Ra", "author": "Jiaxing Hu", "date": "2026-12-23", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/20261223225359.57126-1-gahing@gahingwoo.com/", "analysis": "当仅插入一根远端悬空的带 E-Marker/供电有源 Type-C 线缆时，CC 脚仅呈现单边 Ra 而无 Rd。FUSB302 在 Source/DRP 切换模式下会因 Ra 停止 toggling，驱动检查无 Rd 后又重启 toggling，陷入持续中断死循环。补丁在 Source/DRP 模式启用芯片硬件位 TOG_RD_ONLY（与 Rockchip 厂商驱动一致），消除空载有源线缆的功耗与中断风暴。"}, {"domain": "USB", "status": "Patch / Fix", "impact": "MEDIUM", "subsystem": "drivers/usb/typec/tipd/core.c", "title": "[PATCH] usb: typec: tipd: Clear interrupts first for TPS25750", "author": "Luyao Bai", "date": "2026-12-23", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/20261223163111.3461329-1-bailuyao1997@gmail.com/", "analysis": "补齐此前提交 be5ae730ffa6 的遗漏：TI TPS25750 PD 控制器中断处理函数 tps25750_interrupt() 原先在处理完插拔事件后才写 INT_CLEAR1 清中断，若用户在刚注册 partner 的瞬间拔线，新产生的中断会被直接清掉，导致系统残留幽灵 partner 设备。补丁改为读完事件寄存器后立即清中断。"}, {"domain": "USB", "status": "Patch / KASAN Fix", "impact": "MEDIUM", "subsystem": "drivers/hid/hid-core.c & usb/gadget/gadgetfs", "title": "[PATCH] HID: core: Keep the device powered while removing a driver (plus gadgetfs ep0 v11 review)", "author": "Brian Mak / Alan Stern", "date": "2026-12-24", "source": "lore/linux-usb", "url": "https://lore.kernel.org/linux-usb/20261224045519.615749-1-brian@bmak.me/", "analysis": "Brian Mak 报出 USB HID 通过 sysfs 解绑驱动与 runtime suspend 并发时触发 KASAN slab-use-after-free（hidinput_count_leds 访问已释放内存），但 Sashiko 评审提示直接包一层 hid_hw_power() 可能在 hid_device_remove() 内引入递归 rpm_resume() 自死锁。同日 Alan Stern 正在评审 gadgetfs v11 系列补丁（修复 ep0 控制 OUT 阶段竞态与事件计数下溢）。"}], "spec_updates": [{"org": "USB-IF", "domain": "USB", "baseline": "USB4 v2.0 (80/120Gbps PAM3) · USB Type-C R2.5 · USB PD R3.3 V1.0 · UCSI R3.2", "status": "2026-12 Active Release", "date": "2026-12", "title": "USB-IF 发布 2026 年 12 月 USB4 CTS 合规包，同步推进 USB PD R3.3 / UCSI 3.2 与 Linux USB4CV 1.10", "url": "https://www.usb.org/documents", "analysis": "USB-IF 官方文档库本月上线 USB4_CTSs_2026_12.zip（USB4CV 合规测试规范），并与 Q4 2026 的 USB PD3 CTS、USB PD R3.3 V1.0、USB Type-C Source Power Test V1.2（2026-11-04）、UCSI Revision 3.2 以及 Linux USB4CV 1.10.0.0 形成完整合规基线，重点强化 80/120Gbps PAM3 电气一致性、EU IEC 62680 通用充电合规与主机软件接口标准化。"}, {"org": "USB-IF (xHCI)", "domain": "xHCI", "baseline": "XHCICV / USB3CV (Nov 2026) · XHSETT 3.0.1.0", "status": "2026-11 Compliance Update", "date": "2026-11", "title": "USB3CV 与 XHCICV 2026 年 11 月合规测试规范更新，配合 XHSETT 3.0.1.0 主机电气测试工具", "url": "https://www.usb.org/document-library/usb3cv-and-xhcicv-compliance-test-specifications", "analysis": "USB-IF 文档库最新托管 USB3CV_XHCICV_CTSs_November_2026.zip 与 XHSETT 3.0.1.0 安装包，覆盖 xHCI 主机控制器合规测试项（含协议命令验证与主机电气一致性）。对主控芯片验证和 BIOS/OS xHCI 驱动团队而言，这是验证新平台 USB3/xHCI 合规性的直接基准。"}, {"org": "PCI-SIG", "domain": "PCIe", "baseline": "PCIe 7.0/7.1 (128 GT/s) · PCIe 6.5 (64 GT/s) · PCIe 8.0 Draft 0.5 (256 GT/s)", "status": "Draft 0.5 / Spec Active", "date": "2026-12", "title": "PCIe 8.0 Draft 0.5 推进至 256 GT/s（目标 2028），PCIe 7.1/6.5 维护版与光互联/CEM 架构演进", "url": "https://pcisig.com/blog/pcier-80-specification-draft-05-now-available-track-2560-gts-transfer-speeds-2028", "analysis": "PCIe 7.0（128 GT/s，x16 双向 512 GB/s，PAM4 + Flit）已于 2025 年 6 月正式发布并在 2026 年下半年进入 7.1/6.5 维护修订期；面向 2028 年的 PCIe 8.0 已进入 Draft 0.5（256 GT/s，x16 双向 1.0 TB/s）。PCI-SIG 近期官方技术博客同时聚焦光互联（Optical Interconnect）、CopprLink 铜缆扩展、SIOV 虚拟化与面向 AI/HPC 的 CEM 形态演进。"}, {"org": "Intel xHCI Spec", "domain": "xHCI", "baseline": "Intel eXtensible Host Controller Interface (xHCI) Rev 1.2 / 1.2b", "status": "Stable Baseline / Platform Errata", "date": "2026-12", "title": "xHCI 1.2 / 1.2b 基线保持稳定，工程演进重心落在平台勘误、DbC 调试扩展与 USB4 隧道协同", "url": "https://www.usb.org/document-library/xhsett-test-tool-setup-instruction", "analysis": "Intel xHCI 主规范自 Rev 1.2/1.2b 后未发布大版本跳变，社区与芯片厂商的增量工作集中在各代 PCH/SoC 勘误表适配（如 C-state 下低/全速热插拔、VTIO DVSEC 偏差、S5 BIOS-OS 移交异常）以及 USB4 Host Router 隧道化场景下 xHCI 主控与 Type-C/UCSI 状态机的协同。"}], "ecosystem_news": [{"domain": "PCIe", "category": "Kernel / Cloud Infrastructure", "date": "2026-12-23", "source": "Phoronix", "title": "Linux Live Update Orchestrator (LUO) 在 Linux 7.5 正式支持跨内核热更新保留 PCI/PCIe 设备", "url": "https://www.phoronix.com/news/Linux-7.5-LUO", "analysis": "由 Google 主导的 Kernel HandOver (KHO) 与 Live Update Orchestrator (LUO) 在 Linux 7.5 合并窗口迎来里程碑——支持在 Kexec 切换新内核时保持 PCI/PCIe 设备运行状态不断联。该能力将显著降低超大规模数据中心针对安全补丁执行内核热升级的业务中断窗口。"}, {"domain": "PCIe", "category": "Storage / IOMMU Performance", "date": "2026-12-23", "source": "Phoronix", "title": "Linux 7.5 IOMMU 修复自 Linux 7.3 起存在的 NVMe 非严格模式大幅吞吐下降回归", "url": "https://www.phoronix.com/news/Linux-7.5-IOMMU", "analysis": "Linux 7.5 IOMMU 核心补丁定位并修复了自 7.3 版本引入的 non-strict 模式 NVMe 吞吐量明显滑坡问题，且已标记向 7.3 / 7.4 稳定分支回移。对于使用高速 PCIe Gen4/Gen5 NVMe SSD 且开启默认非严格 IOMMU 刷新的服务器，升级或合入该补丁将直接恢复 IO 性能。"}, {"domain": "PCIe", "category": "AI / HPC Interconnect", "date": "2026-12", "source": "PCI-SIG Blog", "title": "PCI-SIG 深度解析光互联与 CEM 形态演进：突破高速 PAM4 铜缆距离瓶颈", "url": "https://pcisig.com/blog/pci-expressr-optical-interconnect-extending-pcier-technology-reach-ai-data-center-and-hpc", "analysis": "随着 PCIe 6.0（64 GT/s）步入 AI/HPC 商用、PCIe 7.0（128 GT/s）定版及 8.0（256 GT/s）进入草案验证，铜互连插损与功耗挑战陡增。PCI-SIG 正通过 CopprLink 铜缆标准承接中短距机柜内互联，并同步评估 Optical Aware Retimer 与光互联架构以支撑解耦式 AI 集群扩展。"}], "watchlist": [{"domain": "xHCI", "priority": "HIGH", "topic": "跟踪 xHCI OS Ownership 接管重设计方案与 AMD 1022:43ee 挂死根因", "detail": "Mario Limonciello 回退强制 OS 所有权补丁后，需关注上游是否针对不同 ACPI/BIOS 固件引入条件式移交；同时跟踪 Michal Pecio 对 AMD 1022:43ee xhci_setup_device() 挂死问题的下一轮日志分析。"}, {"domain": "PCIe", "priority": "HIGH", "topic": "关注 pciehp 空槽误判修复 v2 与 SR-IOV VF BAR / ROM 分配策略定案", "detail": "pciehp 空槽修复（Kun An）需解决休眠插卡与非 Function 0 边界条件；Google 提出的 PCI 资源分配补丁（Priyank Rathod）正与 Ilpo Järvinen 收敛，合入后将利好高密 SR-IOV 与多 GPU 拓扑。"}, {"domain": "PCIe", "priority": "MEDIUM", "topic": "跟踪机密计算 PCIe TDISP/TSM 接口路线（MMIO vs vmcall / sysfs 争议）", "detail": "随着 AMD SEV-TIO 与 Intel TDX Connect 加速落地，linux-pci 正在敲定 guest-host 通信与 TSM 设备锁定 UAPI，直接影响后续虚拟化与安全驱动兼容。"}, {"domain": "USB", "priority": "MEDIUM", "topic": "跟踪 UCSI suspend v2、PS883x Retimer 启动防重置与 Sashiko AI 评审噪音治理", "detail": "注意 Greg KH 本周已对密集刷版本的补丁节奏发出提醒；同时需持续关注 PS883x 与 UCSI 协同修复，防止 Linux 笔记本/掌机从 USB4/Type-C 外接存储启动时发生瞬间断链。"}], "source_telemetry": [{"name": "lore/linux-usb", "status": "ok", "count": 25, "url": "https://lore.kernel.org/linux-usb/"}, {"name": "lore/linux-pci", "status": "ok", "count": 25, "url": "https://lore.kernel.org/linux-pci/"}, {"name": "lore/linux-cxl", "status": "ok", "count": 25, "url": "https://lore.kernel.org/linux-cxl/"}, {"name": "linux/drivers/usb/host", "status": "ok", "count": 12, "url": "https://github.com/torvalds/linux/commits/master/drivers/usb/host"}, {"name": "linux/drivers/usb", "status": "ok", "count": 12, "url": "https://github.com/torvalds/linux/commits/master/drivers/usb"}, {"name": "linux/drivers/pci", "status": "ok", "count": 12, "url": "https://github.com/torvalds/linux/commits/master/drivers/pci"}, {"name": "linux/drivers/thunderbolt", "status": "ok", "count": 8, "url": "https://github.com/torvalds/linux/commits/master/drivers/thunderbolt"}, {"name": "Phoronix", "status": "ok", "count": 3, "url": "https://www.phoronix.com/"}, {"name": "LWN.net", "status": "empty", "count": 0, "url": "https://lwn.net/"}, {"name": "PCI-SIG Blog", "status": "ok", "count": 15, "url": "https://pcisig.com/blog"}, {"name": "USB-IF Press", "status": "ok", "count": 8, "url": "https://www.usb.org/press"}, {"name": "USB-IF Documents", "status": "ok", "count": 20, "url": "https://www.usb.org/documents"}]}, "repo_url": "https://github.com/jason-xhy/usb-xhci-pcie-radar", "site_url": "https://jason-xhy.github.io/usb-xhci-pcie-radar/"};
+  </script>
+  <script>
+    (function () {
+      const INIT = window.__INITIAL_DATA__;
+      const state = {
+        manifest: INIT.manifest || { issues: [] },
+        currentIssue: INIT.latest_issue || null,
+        cache: {},
+        domain: "ALL",
+        query: "",
+      };
+      if (state.currentIssue) {
+        state.cache[state.currentIssue.date] = state.currentIssue;
+      }
+
+      // Theme persistence
+      const savedTheme = localStorage.getItem("radar-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("radar-theme", next);
+      });
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function domainMatch(itemDomain) {
+        if (state.domain === "ALL") return true;
+        return String(itemDomain || "").toLowerCase() === state.domain.toLowerCase();
+      }
+
+      function queryMatch(...fields) {
+        if (!state.query) return true;
+        const q = state.query.toLowerCase();
+        return fields.some((f) => String(f || "").toLowerCase().includes(q));
+      }
+
+      function badgeDomain(d) {
+        const safe = esc(d || "USB");
+        return `<span class="badge b-${safe}">${safe}</span>`;
+      }
+
+      function badgeImpact(lvl) {
+        const norm = (lvl || "MEDIUM").toUpperCase();
+        return `<span class="badge b-${esc(norm)}">${esc(norm)}</span>`;
+      }
+
+      function renderSelectAndArchive() {
+        const sel = document.getElementById("issueSelect");
+        const arch = document.getElementById("archiveList");
+        const items = state.manifest.issues || [];
+        document.getElementById("archiveCount").textContent = `${items.length} 期`;
+        sel.innerHTML = items
+          .map(
+            (it) =>
+              `<option value="${esc(it.date)}" ${
+                state.currentIssue && it.date === state.currentIssue.date ? "selected" : ""
+              }>${esc(it.date)} · ${esc((it.headline || "").slice(0, 26))}</option>`
+          )
+          .join("");
+        arch.innerHTML = items
+          .map(
+            (it) =>
+              `<button type="button" class="archive-item ${
+                state.currentIssue && it.date === state.currentIssue.date ? "active" : ""
+              }" data-date="${esc(it.date)}">${esc(it.date)}</button>`
+          )
+          .join("");
+        arch.querySelectorAll(".archive-item").forEach((btn) => {
+          btn.addEventListener("click", () => loadIssue(btn.dataset.date));
+        });
+      }
+
+      function render() {
+        const issue = state.currentIssue;
+        if (!issue) {
+          document.getElementById("heroSection").innerHTML =
+            `<div class="empty-state">暂无日报数据，请先运行采集与分析任务。</div>`;
+          return;
+        }
+
+        const stats = issue.stats || {};
+        const patchesAll = issue.upstream_patches || [];
+        const usbCnt = stats.usb_patches ?? patchesAll.filter((p) => p.domain === "USB").length;
+        const xhciCnt = stats.xhci_patches ?? patchesAll.filter((p) => p.domain === "xHCI").length;
+        const pcieCnt = stats.pcie_patches ?? patchesAll.filter((p) => p.domain === "PCIe").length;
+        const specCnt = stats.spec_updates ?? (issue.spec_updates || []).length;
+        const rawCnt = stats.raw_items_scanned ?? 0;
+
+        document.getElementById("heroSection").innerHTML = `
+          <div class="hero-meta">
+            <span class="hero-date-pill">ISSUE ${esc(issue.date)}</span>
+            <span>覆盖窗口：${esc(issue.window || "过去 24-72 小时")}</span>
+            <span>更新时间：${esc(issue.generated_at)}</span>
+          </div>
+          <h1>${esc(issue.headline)}</h1>
+          <p>${esc(issue.executive_summary)}</p>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-val">${esc(rawCnt)}</div><div class="kpi-label">上游原始信号扫描</div></div>
+            <div class="kpi"><div class="kpi-val" style="color:var(--usb)">${esc(usbCnt)}</div><div class="kpi-label">USB / USB4 / Type-C 精选</div></div>
+            <div class="kpi"><div class="kpi-val" style="color:var(--xhci)">${esc(xhciCnt)}</div><div class="kpi-label">xHCI 主控精选</div></div>
+            <div class="kpi"><div class="kpi-val" style="color:var(--pcie)">${esc(pcieCnt)}</div><div class="kpi-label">PCIe / CXL 精选</div></div>
+            <div class="kpi"><div class="kpi-val" style="color:var(--specs)">${esc(specCnt)}</div><div class="kpi-label">规范组织跟踪</div></div>
+          </div>
+        `;
+
+        // 1. Key Takeaways
+        const takeaways = (issue.key_takeaways || []).filter(
+          (t) => domainMatch(t.domain) && queryMatch(t.title, t.summary, t.domain)
+        );
+        document.getElementById("takeawayCount").textContent = `${takeaways.length} 条`;
+        document.getElementById("takeawaysGrid").innerHTML = takeaways.length
+          ? takeaways
+              .map(
+                (t) => `
+              <article class="card">
+                <div class="card-top">
+                  ${badgeDomain(t.domain)}
+                  ${badgeImpact(t.impact)}
+                </div>
+                <h3 class="card-title">${esc(t.title)}</h3>
+                <p class="card-body">${esc(t.summary)}</p>
+              </article>`
+              )
+              .join("")
+          : `<div class="empty-state">当前筛选条件下无核心研判条目。</div>`;
+
+        // 2. Upstream Patches
+        const patches = patchesAll.filter(
+          (p) =>
+            domainMatch(p.domain) &&
+            queryMatch(p.title, p.subsystem, p.author, p.analysis, p.status, p.source)
+        );
+        document.getElementById("patchCount").textContent = `${patches.length} / ${patchesAll.length} 条`;
+        document.getElementById("patchesList").innerHTML = patches.length
+          ? patches
+              .map(
+                (p) => `
+              <article class="patch-card">
+                <div class="card-top">
+                  ${badgeDomain(p.domain)}
+                  ${badgeImpact(p.impact)}
+                  <span class="badge b-status">${esc(p.status || "Patch")}</span>
+                  <span class="patch-subsys">${esc(p.subsystem || "")}</span>
+                </div>
+                <div class="patch-subject">
+                  <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>
+                </div>
+                <div class="patch-meta">
+                  <span>作者：${esc(p.author || "Upstream")}</span>
+                  <span>来源：${esc(p.source || "")}</span>
+                  <span>日期：${esc(p.date || issue.date)}</span>
+                  <a href="${esc(p.url)}" target="_blank" rel="noopener">查看上游原文 ↗</a>
+                </div>
+                <p class="patch-analysis">${esc(p.analysis)}</p>
+              </article>`
+              )
+              .join("")
+          : `<div class="empty-state">当前筛选条件下无匹配的上游补丁。</div>`;
+
+        // 3. Spec Updates
+        const specsAll = issue.spec_updates || [];
+        const specs = specsAll.filter((s) => {
+          const domOk =
+            state.domain === "ALL" ||
+            state.domain === "Specs" ||
+            domainMatch(s.domain);
+          return domOk && queryMatch(s.org, s.title, s.baseline, s.analysis, s.status);
+        });
+        document.getElementById("specCount").textContent = `${specs.length} 项`;
+        document.getElementById("specsGrid").innerHTML = specs.length
+          ? specs
+              .map(
+                (s) => `
+              <article class="card">
+                <div class="card-top">
+                  <span class="badge b-Specs">${esc(s.org)}</span>
+                  ${badgeDomain(s.domain)}
+                  <span class="badge b-status">${esc(s.status || "Tracking")}</span>
+                </div>
+                <div class="spec-baseline">当前基线：${esc(s.baseline || "-")}</div>
+                <h3 class="card-title">
+                  <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>
+                </h3>
+                <p class="card-body">${esc(s.analysis)}</p>
+                <div class="patch-meta" style="margin-top:10px;margin-bottom:0;">
+                  <span>时间：${esc(s.date || issue.date)}</span>
+                  <a href="${esc(s.url)}" target="_blank" rel="noopener">官方页面 ↗</a>
+                </div>
+              </article>`
+              )
+              .join("")
+          : `<div class="empty-state">当前筛选条件下无规范组织条目。</div>`;
+
+        // 4. Ecosystem News
+        const ecoAll = issue.ecosystem_news || [];
+        const eco = ecoAll.filter(
+          (e) =>
+            domainMatch(e.domain) &&
+            queryMatch(e.title, e.source, e.category, e.analysis)
+        );
+        document.getElementById("ecoCount").textContent = `${eco.length} 条`;
+        document.getElementById("ecoGrid").innerHTML = eco.length
+          ? eco
+              .map(
+                (e) => `
+              <article class="card">
+                <div class="card-top">
+                  ${badgeDomain(e.domain)}
+                  <span class="badge b-status">${esc(e.category || "Ecosystem")}</span>
+                </div>
+                <h3 class="card-title">
+                  <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>
+                </h3>
+                <p class="card-body">${esc(e.analysis)}</p>
+                <div class="patch-meta" style="margin-top:10px;margin-bottom:0;">
+                  <span>${esc(e.source || "")} · ${esc(e.date || "")}</span>
+                  <a href="${esc(e.url)}" target="_blank" rel="noopener">原文链接 ↗</a>
+                </div>
+              </article>`
+              )
+              .join("")
+          : `<div class="empty-state">当前筛选条件下无行业生态资讯。</div>`;
+
+        // 5. Watchlist
+        const watchAll = issue.watchlist || [];
+        const watch = watchAll.filter(
+          (w) =>
+            domainMatch(w.domain) &&
+            queryMatch(w.topic, w.detail, w.domain, w.priority)
+        );
+        document.getElementById("watchCount").textContent = `${watch.length} 项`;
+        document.getElementById("watchList").innerHTML = watch.length
+          ? watch
+              .map(
+                (w) => `
+              <article class="card">
+                <div class="card-top">
+                  ${badgeDomain(w.domain)}
+                  ${badgeImpact(w.priority)}
+                </div>
+                <h3 class="card-title">${esc(w.topic)}</h3>
+                <p class="card-body">${esc(w.detail)}</p>
+              </article>`
+              )
+              .join("")
+          : `<div class="empty-state">当前筛选条件下无关注项。</div>`;
+
+        // 6. Telemetry
+        const tel = issue.source_telemetry || [];
+        const okCount = tel.filter((t) => t.status === "ok").length;
+        document.getElementById("telemetryCount").textContent = `${okCount} / ${tel.length} 源活跃`;
+        document.getElementById("telemetryWrap").innerHTML = tel
+          .map(
+            (t) => `
+          <a class="tel-chip" href="${esc(t.url || "#")}" target="_blank" rel="noopener">
+            <span class="dot-${esc(t.status || "empty")}"></span>
+            <span>${esc(t.name)}</span>
+            <span>(${esc(t.count ?? 0)})</span>
+          </a>`
+          )
+          .join("");
+
+        renderSelectAndArchive();
+      }
+
+      async function loadIssue(dateStr) {
+        if (!dateStr) return;
+        if (state.cache[dateStr]) {
+          state.currentIssue = state.cache[dateStr];
+          history.replaceState(null, "", `#date=${dateStr}`);
+          render();
+          return;
+        }
+        try {
+          const resp = await fetch(`data/issues/${encodeURIComponent(dateStr)}.json`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          state.cache[dateStr] = data;
+          state.currentIssue = data;
+          history.replaceState(null, "", `#date=${dateStr}`);
+          render();
+        } catch (err) {
+          console.error("Failed to load issue", dateStr, err);
+        }
+      }
+
+      // Events
+      document.getElementById("domainPills").addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".pill");
+        if (!btn) return;
+        state.domain = btn.dataset.domain;
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (ev) => {
+        state.query = ev.target.value.trim();
+        render();
+      });
+
+      document.getElementById("issueSelect").addEventListener("change", (ev) => {
+        loadIssue(ev.target.value);
+      });
+
+      // Initial hash check
+      const hashMatch = location.hash.match(/date=(\d{4}-\d{2}-\d{2})/);
+      if (hashMatch && (!state.currentIssue || state.currentIssue.date !== hashMatch[1])) {
+        loadIssue(hashMatch[1]);
+      } else {
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
