@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 24 Dec 2026 06:14:19 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 01:03:03 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-25] Linus 平安夜紧急回退 PCI/PME 校验；PS883x DP Alt Mode 掉线与 vNTB 越界缺陷获定位；Linux 7.5 新增 USB-C 进液检测</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-25</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-25</guid>
+      <pubDate>Fri, 25 Dec 2026 09:05:00 +0800</pubDate>
+      <description>过去 24 小时最受瞩目的上游事件是 Linus Torvalds 在平安夜紧急回退刚合入 Linux 7.5 的 PCI/PME PMCSR 状态校验补丁（因在 AMD 平台 + Intel Arc Pro B50 拓扑下锁屏后引发虚假 PME 中断及系统异常）；同期 `irq-msi-2026-12-23` 与 `vmd` 双根总线支持正式进入主线。社区补丁侧，USB Type-C 暴露出 PS883x Retimer 在 DP Pin C/D/F 误置 `DP_SINK_REQUESTED` 位导致 4K60 显示器及内置 Hub 循环掉线、TCPM VDM 中断恢复 SVID 索引错位，以及 `r8152` 寄存器读取未清零内存泄露；PCIe 侧则出现 vNTB 内存窗口索引越界与 AMD FPGA 端点 DT Overlay RFC。生态层面上，Linux 7.5 正式引入标准化的 USB-C 端口进液检测接口，USB-IF 本月同步刷新 `USB Audio v4.0` 与 `USB4_CTSs_2026_12`。
+
+• [PCIe] Linus 紧急回退 PCI/PME PMCSR 校验提交，悬空桥 PME 语义需重审 • [USB] PS883x Retimer 与 TCPM Alt Mode 发现机制双双曝出协议栈细节缺陷 • [PCIe] PCI Endpoint vNTB 越界漏洞与 CXL Region 锁作用域竞争获修补 • [Specs] Linux 7.5 落地 USB-C 进液检测；USB-IF 12 月刷新 Audio v4.0 与 USB4 CTS</description>
+    </item>
     <item>
       <title>[2026-12-24] Linux 7.5 PCI 合并落地且支持 Kexec PCI 设备状态保留；xHCI OS 接管补丁因 S5 异常热重启被回退；USB-IF 发布 2026 年 12 月 USB4 CTS</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-24</link>

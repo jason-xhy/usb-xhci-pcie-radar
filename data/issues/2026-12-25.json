@@ -1,0 +1,403 @@
+{
+  "date": "2026-12-25",
+  "generated_at": "2026-12-25T09:05:00+08:00",
+  "window": "过去 24-72 小时上游补丁、Linux 7.5 合并窗口与规范动态",
+  "headline": "Linus 平安夜紧急回退 PCI/PME 校验；PS883x DP Alt Mode 掉线与 vNTB 越界缺陷获定位；Linux 7.5 新增 USB-C 进液检测",
+  "executive_summary": "过去 24 小时最受瞩目的上游事件是 Linus Torvalds 在平安夜紧急回退刚合入 Linux 7.5 的 PCI/PME PMCSR 状态校验补丁（因在 AMD 平台 + Intel Arc Pro B50 拓扑下锁屏后引发虚假 PME 中断及系统异常）；同期 `irq-msi-2026-12-23` 与 `vmd` 双根总线支持正式进入主线。社区补丁侧，USB Type-C 暴露出 PS883x Retimer 在 DP Pin C/D/F 误置 `DP_SINK_REQUESTED` 位导致 4K60 显示器及内置 Hub 循环掉线、TCPM VDM 中断恢复 SVID 索引错位，以及 `r8152` 寄存器读取未清零内存泄露；PCIe 侧则出现 vNTB 内存窗口索引越界与 AMD FPGA 端点 DT Overlay RFC。生态层面上，Linux 7.5 正式引入标准化的 USB-C 端口进液检测接口，USB-IF 本月同步刷新 `USB Audio v4.0` 与 `USB4_CTSs_2026_12`。",
+  "stats": {
+    "raw_items_scanned": 166,
+    "usb_patches": 5,
+    "xhci_patches": 3,
+    "pcie_patches": 7,
+    "spec_updates": 4,
+    "ecosystem_items": 4
+  },
+  "key_takeaways": [
+    {
+      "domain": "PCIe",
+      "impact": "HIGH",
+      "title": "Linus 紧急回退 PCI/PME PMCSR 校验提交，悬空桥 PME 语义需重审",
+      "summary": "commit 85658db5ce93 在 Linus 工作站（AMD Starship/Matisse GPP Bridge 下挂 Intel Arc Pro B50）锁屏后触发密集 `PME: Spurious native interrupt!`，已被平安夜直接 revert。Manivannan Sadhasivam 正协助追踪已挂起桥背后设备的 PMCSR 读取边界。"
+    },
+    {
+      "domain": "USB",
+      "impact": "HIGH",
+      "title": "PS883x Retimer 与 TCPM Alt Mode 发现机制双双曝出协议栈细节缺陷",
+      "summary": "PS883x 在 DP Pin C/D/F 误写 BIT(1)（0x87 vs 0x85）会直接拖垮高通 Snapdragon X1E80100 平台的热重插 LTTPR 训练与显示器 Hub；TCPM 在 VDM 发现被中断后恢复时错将线缆 SOP' 与对端 SOP 的 SVID 列表混用。"
+    },
+    {
+      "domain": "PCIe",
+      "impact": "HIGH",
+      "title": "PCI Endpoint vNTB 越界漏洞与 CXL Region 锁作用域竞争获修补",
+      "summary": "vNTB 命令路径对主机传入的 `CONFIGURE_MW`/`TEARDOWN_MW` 索引未校验上界，传入 `U32_MAX` 即越界；CXL 子系统则连续发现 `cxl_add_to_region()` 释锁后打印 `p->res` 与 `cxl_dpa_free()` 未持 region 锁的并发 UAF 隐患。"
+    },
+    {
+      "domain": "Specs",
+      "impact": "MEDIUM",
+      "title": "Linux 7.5 落地 USB-C 进液检测；USB-IF 12 月刷新 Audio v4.0 与 USB4 CTS",
+      "summary": "Linux 7.5 Power Supply 框架新增标准化 USB-C 进液/潮湿状态上报；USB-IF 文档库本月同步发布 `USB Audio v4.0_1.zip` 与 `USB4_CTSs_2026_12.zip`，PCI-SIG 则持续推进 PCIe 7.1/6.5 维护与嵌入式 FPGA 互联生态。"
+    }
+  ],
+  "upstream_patches": [
+    {
+      "domain": "PCIe",
+      "status": "Merged / Revert",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci/pcie/pme.c",
+      "title": "Revert \"PCI/PME: Reject invalid PMCSR when checking PME status\"",
+      "author": "Linus Torvalds",
+      "date": "2026-12-24",
+      "source": "linux/drivers/pci",
+      "url": "https://github.com/torvalds/linux/commit/569b416e51045662d8990c9619fd7cc340ce06ce",
+      "analysis": "Linus Torvalds 在合并窗口期间对刚合入不久的 commit 85658db5ce934b 执行紧急回退。在该补丁合入后，其配备 AMD Starship/Matisse GPP Bridge（40:03.1）与 Intel Arc Pro B50（49:00.0 -> 4b:00.0）的工作站一旦锁屏就会频繁触发 `pcieport 0000:40:03.1: PME: Spurious native interrupt!` 并导致机器异常。Manivannan Sadhasivam 在邮件回复中怀疑问题与已处于低功耗挂起状态桥下设备的 PME 状态检查时机有关，节后 Bjorn Helgaas 与原补丁作者需对全 F / 无效 PMCSR 的判定条件进行精细化重设计。"
+    },
+    {
+      "domain": "USB",
+      "status": "RFC Patch / Hardware Fix",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/typec/mux/ps883x.c",
+      "title": "[RFC PATCH] usb: typec: mux: ps883x: omit CONN_STATUS_1_DP_SINK_REQUESTED on DP Pin C/D/F",
+      "author": "Liviu Nicoara",
+      "date": "2026-12-24",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261224235210.29073-1-lnicoara@thinkoid.org/",
+      "analysis": "揭示了 Parade PS883x USB4/Type-C Retimer 在高通 Snapdragon X1E80100（Dell XPS 13 9345）上的一个致命寄存器位错误：`ps883x_set()` 在配置 DisplayPort Pin Assignment C/D/F 时，向 `REG_USB_PORT_CONN_STATUS_1` 写入 `0x87`（置位了 `CONN_STATUS_1_DP_SINK_REQUESTED` / `BIT(1)`）。热重插外接 Dell U2720QM 4K60 显示器时必现 DP AUX EDID 读取失败、LTTPR 链路训练报错（-6/-104）、`disp_cc_mdss_dptx1_link_clk` 卡死（-16），同时显示器内部 USB Hub 陷入断连死循环直至显示器断电重启。去掉该标志位改写 `0x85` 后问题完全消失，Sashiko 评审亦未发现回归隐患。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch v2 / Fix",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/typec/tcpm/tcpm.c",
+      "title": "[PATCH v2] usb: typec: tcpm: fix the SVID used to resume Discover Modes",
+      "author": "Zhang Hewei",
+      "date": "2026-12-24",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/tencent_77B3291DAE3F6DA12F73315C53EC01514E0A@qq.com/",
+      "analysis": "修复 Type-C Port Manager（TCPM）在 Alt Mode 发现流程被中断后恢复时的索引交叉污染漏洞：当端口重新进入 ready 状态并执行 `tcpm_vdm_discovery_work()` 时，`VDM_DISCOVERY_PARTNER_MODES` 虽然是发往 Port Partner（SOP），却错误地从线缆插头列表 `modep_prime->svids[]` 读取 SVID；而 `VDM_DISCOVERY_CABLE_MODES` 发往线缆插头（SOP'），却错误地用对端的 `svid_index` 索引。该错位在插拔带主动 E-Marker 的多模式线缆或 PD 中断重协商时会导致 Alt Mode 枚举失败，v2 已通过 Sashiko 静态检查。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch v3 / Security Fix",
+      "impact": "HIGH",
+      "subsystem": "drivers/net/usb/r8152.c",
+      "title": "[PATCH net v3] r8152: Initialize the read buffer in generic_ocp_read()",
+      "author": "Weidong Wang",
+      "date": "2026-12-24",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261224-kbug-l2877-v3-1-6d078ed478bc@illinois.edu/",
+      "analysis": "修复 Realtek RTL8152/RTL8153/RTL8156 系列 USB 以太网控制器驱动中的未初始化内核内存泄露隐患（Fixes `ac718b69301c`）。当设备处于不可访问状态时 `generic_ocp_read()` 直接返回而未写入调用方缓冲区，且 `get_registers()` 放行了短传输；由于多数上层路径（如 `ethtool -S` 统计读取）忽略返回值，导致内核栈或堆残留数据暴露给用户空间。v3 采纳维护者与 Sashiko 意见，恢复 `kmalloc()` 并在读前清零，同时对短传输返回 `-EREMOTEIO` 以触发既有的 `0xff` 填充语义。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch / Bounds Fix",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci/endpoint/functions/pci-epf-vntb.c",
+      "title": "[PATCH] PCI: endpoint: validate vNTB memory-window indices",
+      "author": "Shawn Shao",
+      "date": "2026-12-24",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261224234534.2358122-1-shawnq1@163.com/",
+      "analysis": "PCI Endpoint 虚拟非透明桥（vNTB）命令处理器在处理 RC 主机发来的 `CONFIGURE_MW` 与 `TEARDOWN_MW` 控制命令时，直接将主机提供的参数作为数组下标索引 `vpci_mw_phy[]`，未校验其是否小于 `num_mws`（Fixes `e35f56bb0330`）。恶意或异常 RC 传入越界索引（如 `U32_MAX`）即可在端点侧触发内存越界崩溃。作者已通过 QEMU/KASAN KUnit 复现并在补丁中返回 `COMMAND_STATUS_ERROR`，Sashiko 审查无异常。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "RFC Patch 0/2",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/misc / drivers/pci/quirks.c",
+      "title": "[RFC PATCH 0/2] misc: Add AMD PCIe FPGA endpoint driver using DT overlays",
+      "author": "Devendar Gali / Thippeswamy Havalige",
+      "date": "2026-12-24",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261224185051.160503-1-devegali@amd.com/",
+      "analysis": "AMD（Xilinx）提交针对 PCI ID `10ee:5720` PCIe FPGA 端点的通用驱动 RFC：仿照 `lan966x_pci.c`，在 `drivers/pci/quirks.c` 中为该设备开启 `CONFIG_PCI_DYNAMIC_OF_NODES` 动态设备树节点，驱动 probe 时从 BAR 配置 BRAM 提取 xz 压缩的 DTBO 并注入线性 MSI-X `irq_domain`，以适配 PL 比特流内不可自描述的 UART/I2C/CAN/DMA 外设。但 Sashiko 审查一次性检出 22 个问题（含 8 项 High 风险，如私有 `dma_map_ops` 垫片、RAM 映射误加 `DMA_ATTR_MMIO`、ACPI IRQ 不兼容及未认证 DTBO 直接应用于实时设备），后续需大幅重构。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Merged / Pull Request",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci/msi & drivers/pci/controller/vmd.c",
+      "title": "Merge tag 'irq-msi-2026-12-23' & 'pci/controller/vmd' into Linux 7.5",
+      "author": "Linus Torvalds / Thomas Gleixner / Bjorn Helgaas",
+      "date": "2026-12-24",
+      "source": "linux/drivers/pci",
+      "url": "https://github.com/torvalds/linux/commit/ace23c2e3737873f53407ab49b34d6b8d88084c8",
+      "analysis": "Linux 7.5 主线同时落地两项关键底层能力：其一是 Thomas Gleixner 提交的 `irq-msi-2026-12-23`，修复了 MSI-X 描述符循环初始化时栈上结构残留脏数据导致的虚拟描述符配置错乱，并新增 `disable_irq_noflush()` 供 MSI 层使用；其二是 `pci/controller/vmd` 合入支持在 Intel VMD 控制器下挂载第二条 root bus（Szymon Durawa）及修正 `vmd_remove()` 中先释放 MSI-X IRQ 再清理 SRCU 的卸载顺序缺陷（Lee Jones）。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Patch 0/2 / Discussion",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/core & drivers/usb/host/xhci",
+      "title": "[PATCH 0/2] USB: Fix resume of SanDisk U3 Cruzer Micro (on xhci-hcd)",
+      "author": "Cheng-Yang Chou / Alan Stern",
+      "date": "2026-12-24",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261224173342.14067-1-cheng-yang.chou@linux.dev/",
+      "analysis": "针对树莓派 5（`xhci-hcd`）上 SanDisk U3 Cruzer Micro（`0781:5406`）休眠唤醒失败（`-5` 断连重枚举、首笔 READ 超时 30 秒）的修复提案：该盘在恢复阶段对 Get-Device-Status 请求仅返回 1 字节而非 2 字节（v3.12 提交 `15b7336e02d9` 后被 `usb_get_status()` 拒收），同时需配合 `USB_QUIRK_RESET_RESUME`。Sashiko 静态审查未发现异常，Alan Stern 进一步追问该现象在普通 PC 主控上是否复现，以界定是设备固件通病还是 RPi 5 RP1/xHCI 电源切换行为。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Revert (Baseline)",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/host/pci-quirks.c",
+      "title": "Revert \"usb: pci-quirks: always assert xHCI OS ownership\"",
+      "author": "Mario Limonciello",
+      "date": "2026-12-19",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/b8aedefa151e1ed1e9bfae116f751307173fa179",
+      "analysis": "作为目前 `drivers/usb/host` 主干最新提交，该回退撤销了无条件写入 xHCI `USBLEGSUP` OS Owned 信号位的策略（原提交 `555040535119`）。该策略导致部分受测主机在进入 S5 关机后莫名触发热重启，已标记 `Cc: stable@kernel.org`。同时与主干邻近的 `abort xHCI handoff if MMIO is inaccessible`（`187b32cd9db4`）共同构成了当前 xHCI 早期 PCI handoff 路径的核心防御边界：既不能强行覆盖未验证平台的所有权位，也要防止控制器热拔出返回全 `0xFFFFFFFF` 时 `readl_poll_timeout_atomic()` 卡死热插拔线程。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Locking Baseline",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/host/xhci-sideband.c",
+      "title": "xhci: sideband: check virt device under xhci lock when stopping endpoints & rhub_port / halted-ring UAF fixes",
+      "author": "Mathias Nyman",
+      "date": "2026-11-27",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/b40b739367e87f7758be421c64edb09bd9137b5b",
+      "analysis": "结合 `drivers/usb/host` 与 `drivers/usb` 近期的 xHCI 稳定性提交（包含 `xhci_urb_enqueue()` 空 `rhub_port` 防护 `3a8ea89f0189`、halted 空环中段 TD 错误 UAF 修复 `a8e5706313d8`，以及 HCD 层 `9c50cfb39a4b` 在移除控制器时调用 `cancel_work_sync()` 清理 BH giveback 任务），xHCI 维护线正持续加固 Audio Offload Sideband 接口与休眠重分配 `xhci_virt_device` 期间的 `xhci->lock` 序列化。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / Concurrency Fix",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/gadget/function/f_fs.c",
+      "title": "[PATCH] usb: gadget: f_fs: Detach descriptor and string buffers before free",
+      "author": "Ibrahim Zain",
+      "date": "2026-12-24",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261224144418.1087-1-zeroxjacks@gmail.com/",
+      "analysis": "解决 USB Gadget FunctionFS 在 reset work 与文件系统 teardown 并发执行 `ffs_data_clear()` 时的双重释放问题：由于未清空指针即释放 `raw_descs_data`、`raw_strings` 与 `stringtabs`，且 `__ffs_data_got_descs()` 与 reset 路径所持锁不一致，并发路径会重复释放相同堆内存。补丁在 `eps_lock` 下先摘除指针再释放。此外同作者提交的 `f_printer` 请求归还补丁在 Sashiko 指出 `printer_write()` 与 `unbind` 间存在释放后写入及跨 UDC 类型混淆风险后，已主动撤回等待重测。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch v9 / AI Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/gadget/udc/crg",
+      "title": "[PATCH v9 0/6] Axiado AX3000 and AX3005 USB Device Controller (UDC)",
+      "author": "Petar Stepanovic / sashiko-bot",
+      "date": "2026-12-24",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/sashiko-outbox-287451@kernel.org/",
+      "analysis": "Axiado AX3000/AX3005 SoC 的 `crg` USB 3.x 设备控制器驱动已推进至 v9，但 Sashiko 在 Patch 3-6 中仍定位到 29 项待改问题（含 9 项 High 级缺陷）：包括事件环 `ERDP` 64 位寄存器写序不一致、`SHORT_PKT` 在终端 IOC 到达前提前回收多 TRB OUT TD、32-TRB 限制阻塞批量 DMA 流水线，以及暂停/错误恢复路径缺少防重入和 VBUS/PHY/时钟电源管理。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch v2 / Resource Leak",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/of.c",
+      "title": "[PATCH v2] PCI: Release the WAKE# GPIO if wake IRQ setup fails",
+      "author": "Sherry Sun",
+      "date": "2026-12-24",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261224-pci_wake-v2-1-9f7f9d86029a@nxp.com/",
+      "analysis": "修正 `pci_configure_of_wake_gpio()` 在设备树 WAKE# 中断注册或触发类型配置失败时的资源清理遗漏（Fixes `071e245ab749c`）：原逻辑预先将 GPIO 描述符写入 `pdev->wake`，失败后未释放 GPIO 且保留了无效状态。v2 将该修复从原系列拆出独立提交，仅在 IRQ 与触发类型均配置成功后才提交 `pdev->wake`。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch 0/2 / ACPI Spec Fix",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/hotplug/acpiphp_glue.c",
+      "title": "[PATCH 0/2] PCI: acpiphp: Handle PCI _ADR values that cover all functions",
+      "author": "Mouse Zhang / sashiko-bot",
+      "date": "2026-12-24",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/sashiko-outbox-287160@kernel.org/",
+      "analysis": "依照 ACPI 6.6 `_ADR` 规范修复热插拔槽位对 `0xffff`（覆盖全功能）通配地址的误判：原实现因功能号截断或直接探测 Function 7 导致无效硬件访问。补丁在 `struct acpiphp_func` 中保留完整 16 位功能号，并对通配槽位引入 `SLOT_ENABLED_PENDING` 延迟初始化跟踪（Sashiko 仅提示一处 `slot->flags` 并发写标记小瑕疵）。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch / Locking Fix",
+      "impact": "HIGH",
+      "subsystem": "drivers/cxl/core",
+      "title": "[PATCH] cxl/region & cxl/hdm: Hold cxl_rwsem.region across p->res & cxld.region checks",
+      "author": "Alex Guo",
+      "date": "2026-12-24",
+      "source": "lore/linux-cxl",
+      "url": "https://lore.kernel.org/linux-cxl/179810228961.3858999.16809764537767677485@gmail.com/",
+      "analysis": "连续修复 CXL 核心层两处由 `cxl_rwsem.region` 锁边界缺失引发的并发 UAF/空指针解引用：在 `cxl_add_to_region()` 中释放 `region` 锁后于 `dev_err()` 打印 `p->res` 会与并发 `free_hpa()`/`size_store()` 竞争（补丁改在持锁期间栈拷贝 `struct resource`）；在 `cxl_dpa_free()` 与 `__cxl_dpa_alloc()` 中仅持 `dpa` 锁即读取 `cxld.region` 也存在与 `cxl_decoder_detach()` 竞争解引用已释放区域设备的风险。"
+    }
+  ],
+  "spec_updates": [
+    {
+      "org": "USB-IF",
+      "domain": "USB",
+      "baseline": "USB4 v2.0 (80/120Gbps) · USB Audio R4.0 · USB PD R3.3 V1.0 · UCSI R3.2",
+      "status": "2026-12 Active Release",
+      "date": "2026-12",
+      "title": "USB-IF 12 月发布 USB Audio v4.0_1 与 USB4_CTSs_2026_12 合规测试包",
+      "url": "https://www.usb.org/documents",
+      "analysis": "USB-IF 文档库近期托管了 `USB4_CTSs_2026_12.zip`、`USB Audio v4.0_1.zip`、`USB_PD_R3.3_V1.0.zip`、`USB PD3 CTS Q4 2026 OR.zip`、`UCSI Revision 3.2` 以及 `USB4CV 1.10.0.0`（含 Linux 版）。对于 USB4 80/120Gbps 主控/线缆及 Type-C 音频与 PD 3.2/3.3（对齐欧盟通用充电指令 IEC 62680）产品，12 月新版 CTS 与设备类修订是当前认证测试与固件合规校准的核心依据。"
+    },
+    {
+      "org": "USB-IF (xHCI)",
+      "domain": "xHCI",
+      "baseline": "USB3CV & XHCICV (Nov 2026) · XHSETT 3.0.1.0",
+      "status": "Active Compliance Baseline",
+      "date": "2026-11",
+      "title": "USB3CV 与 XHCICV 合规测试规范（2026 年 11 月版）及 XHSETT 3.0.1.0 工具链",
+      "url": "https://www.usb.org/document-library/usb3cv-and-xhcicv-compliance-test-specifications",
+      "analysis": "USB-IF 官方持续提供 `USB3CV_XHCICV_CTSs_November_2026.zip` 与 `XHSETT 3.0.1.0 Installer.exe`，覆盖 xHCI 主机控制器的协议命令验证、LPM 超时（如 TD 7.21）与端口电气一致性测试，是主机芯片流片后硅验证及驱动合规回归的标准套件。"
+    },
+    {
+      "org": "PCI-SIG",
+      "domain": "PCIe",
+      "baseline": "PCIe 7.0/7.1 (128 GT/s) · PCIe 6.5 · PCIe 8.0 Draft 0.5 (256 GT/s) · CopprLink",
+      "status": "Draft 0.5 / Spec Active",
+      "date": "2026-12",
+      "title": "PCIe 8.0 Draft 0.5 推进至 256 GT/s，配合 PCIe 7.1/6.5 与 CopprLink / Optical 互联体系",
+      "url": "https://pcisig.com/blog/pcier-80-specification-draft-05-now-available-track-2560-gts-transfer-speeds-2028",
+      "analysis": "在 PCIe 7.0（128 GT/s，PAM4 + Flit）进入 7.1/6.5 维护修订期的同时，PCI-SIG 已发布面向 2028 年商用的 PCIe 8.0 Draft 0.5（256.0 GT/s，x16 双向 1 TB/s），并通过 CopprLink 内外铜缆规范（SFF-TA-1016/1032）与 Optical Aware Retimer ECN 支撑机柜级与解耦式 AI/HPC 扩展。"
+    },
+    {
+      "org": "Intel xHCI Spec",
+      "domain": "xHCI",
+      "baseline": "Intel xHCI Specification Rev 1.2 / 1.2b / 1.2c",
+      "status": "Stable Baseline / Platform Errata",
+      "date": "2026-12",
+      "title": "xHCI 1.2x 规范稳定运行，近期工程关注点聚焦 BIOS-OS 移交、LPM 定时器与 VTIO 勘误",
+      "url": "https://www.usb.org/document-library/xhsett-test-tool-setup-instruction",
+      "analysis": "Intel xHCI 主规范层面保持稳定，但近期 Intel Core Ultra / PCH 勘误与 Linux 主线实战（如 S5 阶段 OS Ownership 移交回退、Force Header 完成码偏差、LPM 10us vs 4us 计时豁免、深睡恢复 DbC 异常及 VTIO DVSEC 长度偏差）表明，跨代 xHCI 硬件行为的细微差异仍是内核与固件调试的关键痛点。"
+    }
+  ],
+  "ecosystem_news": [
+    {
+      "domain": "USB",
+      "category": "Kernel / Power Supply & Type-C",
+      "date": "2026-12-24",
+      "source": "Phoronix",
+      "title": "Linux 7.5 Power Supply 子系统正式引入标准化 USB-C 端口进液/潮湿检测（Liquid Detection）",
+      "url": "https://www.phoronix.com/news/Linux-Power-Liquid-Detection",
+      "analysis": "现代笔电与移动设备的 USB-C 充电/PD 控制器越来越多集成阻抗/水分检测能力，但 Linux 内核此前缺乏统一的电源属性上报机制。Linux 7.5 合并的电源管理更新正式加入了标准化 Liquid Detection 接口，使用户空间电源守护进程与桌面环境能及时告警并配合 PD 限流防电化学腐蚀。"
+    },
+    {
+      "domain": "PCIe",
+      "category": "Silicon / Embedded FPGA",
+      "date": "2026-12",
+      "source": "PCI-SIG Blog",
+      "title": "PCI-SIG 解析新一代嵌入式 FPGA 系统对 PCIe 5.0/6.0 架构与动态拓扑的演进需求",
+      "url": "https://pcisig.com/blog/pcie-technology-evolution-enables-next-generation-embedded-fpga-systems",
+      "analysis": "PCI-SIG 近期专题文章探讨了嵌入式与边缘 FPGA 如何借助 PCIe 低延迟互连与 SR-IOV/热配置扩展外设能力；这与今日 `lore/linux-pci` 中 AMD（Xilinx）提交的 `10ee:5720` PCIe FPGA BAR DTBO 动态外设加载方案形成直接呼应，预示可重构硬件在 Linux 通用驱动模型下的标准化诉求正在升温。"
+    },
+    {
+      "domain": "PCIe",
+      "category": "Kernel / Virtualization & Storage",
+      "date": "2026-12-23",
+      "source": "Phoronix",
+      "title": "Linux 7.5 LUO 跨 Kexec 保留 PCI 设备与 IOMMU 非严格模式 NVMe 性能回归修复持续发酵",
+      "url": "https://www.phoronix.com/news/Linux-7.5-LUO",
+      "analysis": "随着 Linux 7.5 合并窗口推进，Google 主导的 KHO/LUO 支持热更新保留 PCI/PCIe 设备状态（降低云主机无感升级中断）以及 IOMMU 团队修复自 Linux 7.3 起影响高速 NVMe SSD 非严格模式吞吐的回归（已标回移 7.3/7.4），正成为数据中心基础设施团队本季评估升级的首要驱动力。"
+    },
+    {
+      "domain": "USB",
+      "category": "Kernel / Media & Capture",
+      "date": "2026-12-22",
+      "source": "Phoronix",
+      "title": "Linux 7.5 Media 更新加入新 USB 高清视频采集驱动与标准化 DP/HDMI 音频控制",
+      "url": "https://www.phoronix.com/news/Linux-7.5-Media",
+      "analysis": "Linux 7.5 媒体子系统拉取请求合入了新的 USB 高清视频采集卡驱动，同时在 V4L2 核心层补充标准 HDMI/DisplayPort 音频控制接口，有助于进一步完善 Type-C DP Alt Mode 与外置 USB 采集设备的桌面生态兼容性。"
+    }
+  ],
+  "watchlist": [
+    {
+      "domain": "PCIe",
+      "priority": "HIGH",
+      "topic": "追踪 PCI/PME PMCSR 回退后的替代修复方案（AMD 桥 + Intel Arc B50 场景）",
+      "detail": "Linus 在平安夜紧急回退 `85658db5ce93` 后，需关注新年后 Bjorn Helgaas、Manivannan Sadhasivam 与原提交者针对挂起下游桥下设备 PME 路由的根因复盘与 v2 修复。"
+    },
+    {
+      "domain": "USB",
+      "priority": "HIGH",
+      "topic": "关注 PS883x DP Pin C/D/F 寄存器位修改在更多平台上的验证反馈",
+      "detail": "Liviu Nicoara 去掉 `CONN_STATUS_1_DP_SINK_REQUESTED` 的 RFC 补丁在 Snapdragon X1E80100 上解决了 4K60 热重插死循环，需留意 Parade 与 x86/ARM 其他采用 PS883x 机型是否依赖该 bit。"
+    },
+    {
+      "domain": "xHCI",
+      "priority": "HIGH",
+      "topic": "持续跟踪 xHCI OS Ownership 重设计、AMD 1022:43ee 挂死及 SanDisk U3 复现对比",
+      "detail": "除关注 Mario Limonciello 回退后的条件式 BIOS-OS 移交后续方案外，需跟进 Michal Pecio 对 AMD `1022:43ee` 的最新内核日志排查，以及 Alan Stern 对 RPi 5 vs PC `SanDisk U3` 行为差异的结论。"
+    },
+    {
+      "domain": "PCIe",
+      "priority": "MEDIUM",
+      "topic": "跟踪 AMD PCIe FPGA DTBO 驱动重构与 PCI/TSM 机密计算 UAPI 定案",
+      "detail": "关注 AMD FPGA RFC 如何解决 Sashiko 指出的 DMA/ACPI/DTBO 安全边界问题，以及 PCI/TSM `tsm/lock`、`tsm/unlock` 与 MMIO guest-host 协议的最终形态。"
+    }
+  ],
+  "source_telemetry": [
+    {
+      "name": "lore/linux-usb",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-usb/"
+    },
+    {
+      "name": "lore/linux-pci",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-pci/"
+    },
+    {
+      "name": "lore/linux-cxl",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-cxl/"
+    },
+    {
+      "name": "linux/drivers/usb/host",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb/host"
+    },
+    {
+      "name": "linux/drivers/usb",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb"
+    },
+    {
+      "name": "linux/drivers/pci",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/pci"
+    },
+    {
+      "name": "linux/drivers/thunderbolt",
+      "status": "ok",
+      "count": 8,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/thunderbolt"
+    },
+    {
+      "name": "Phoronix",
+      "status": "ok",
+      "count": 4,
+      "url": "https://www.phoronix.com/"
+    },
+    {
+      "name": "LWN.net",
+      "status": "empty",
+      "count": 0,
+      "url": "https://lwn.net/"
+    },
+    {
+      "name": "PCI-SIG Blog",
+      "status": "ok",
+      "count": 15,
+      "url": "https://pcisig.com/blog"
+    },
+    {
+      "name": "USB-IF Press",
+      "status": "ok",
+      "count": 8,
+      "url": "https://www.usb.org/press"
+    },
+    {
+      "name": "USB-IF Documents",
+      "status": "ok",
+      "count": 20,
+      "url": "https://www.usb.org/documents"
+    }
+  ]
+}

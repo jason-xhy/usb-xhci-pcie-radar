@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-24T14:14:19+08:00",
-  "count": 1,
-  "latest_date": "2026-12-24",
+  "updated_at": "2026-12-25T09:03:03+08:00",
+  "count": 2,
+  "latest_date": "2026-12-25",
   "issues": [
+    {
+      "date": "2026-12-25",
+      "headline": "Linus 平安夜紧急回退 PCI/PME 校验；PS883x DP Alt Mode 掉线与 vNTB 越界缺陷获定位；Linux 7.5 新增 USB-C 进液检测",
+      "generated_at": "2026-12-25T09:05:00+08:00",
+      "stats": {
+        "raw_items_scanned": 166,
+        "usb_patches": 5,
+        "xhci_patches": 3,
+        "pcie_patches": 7,
+        "spec_updates": 4,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2026-12-24",
       "headline": "Linux 7.5 PCI 合并落地且支持 Kexec PCI 设备状态保留；xHCI OS 接管补丁因 S5 异常热重启被回退；USB-IF 发布 2026 年 12 月 USB4 CTS",
