@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-25T09:03:03+08:00",
-  "count": 2,
-  "latest_date": "2026-12-25",
+  "updated_at": "2026-12-26T09:03:10+08:00",
+  "count": 3,
+  "latest_date": "2026-12-26",
   "issues": [
+    {
+      "date": "2026-12-26",
+      "headline": "BCM4908 PCIe DMA/MSI 修复与 10-Bit Tag 端点支持推进；UCSI 逐端口 VBUS 控制与 f_printer v6 发布；AMD Renoir xHCI EP0 超时丢主控引关注",
+      "generated_at": "2026-12-26T09:15:00+08:00",
+      "stats": {
+        "raw_items_scanned": 164,
+        "usb_patches": 5,
+        "xhci_patches": 3,
+        "pcie_patches": 8,
+        "spec_updates": 4,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2026-12-25",
       "headline": "Linus 平安夜紧急回退 PCI/PME 校验；PS883x DP Alt Mode 掉线与 vNTB 越界缺陷获定位；Linux 7.5 新增 USB-C 进液检测",

@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 25 Dec 2026 01:03:03 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 01:03:10 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-26] BCM4908 PCIe DMA/MSI 修复与 10-Bit Tag 端点支持推进；UCSI 逐端口 VBUS 控制与 f_printer v6 发布；AMD Renoir xHCI EP0 超时丢主控引关注</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-26</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-26</guid>
+      <pubDate>Sat, 26 Dec 2026 09:15:00 +0800</pubDate>
+      <description>过去 24 小时 Linux 上游社区虽处于圣诞假期尾声，仍在多个核心子系统密集产出关键补丁与问题定位：PCIe 侧，Broadcom BCM4908 补齐 UBUS 入站窗口使能与 `CPU_INTR1` MSI 解除屏蔽（解决链路可达但 DMA/MSI 完全失效问题），`PCI` 10-Bit Tag 端点/VF 与 P2PDMA 兼容性 v2 系列进入 Sashiko 深度审查，同时 `Manivannan Sadhasivam` 与 `Linus Torvalds` 继续拆解 `pci-v7.5` PME 回退涉及的 AMD 桥下 Intel Arc Pro B50 拓扑；USB/xHCI 侧，`ucsi_glink` 新增逐端口 `vbus-supply` 与轮询状态通知以修正 `vSafe0V` 违规，`f_printer` 发布重构精简后的 v6 系列，而 `AMD 1022:1639` xHCI 在全速设备 EP0 `GET_DESCRIPTOR` 超时后 `Stop Endpoint` 失败导致整条功能设备消失的缺陷被提交社区诊断。规范方面，USB-IF 本月更新 `USB4_CTSs_2026_12`、`USB PD R3.3 V1.0` 与 `UCSI R3.2`，PCI-SIG 持续推进 `PCIe 8.0 Draft 0.5`（256 GT/s）及光/铜互连标准。
+
+• [xHCI] AMD Renoir/Cezanne xHCI（1022:1639）全速 EP0 超时后 Stop Endpoint 卡死导致整条控制器掉线 • [PCIe] PCIe 10-Bit Tag 端点/VF 与 P2PDMA 校验推进；BCM4908 补齐 DMA 与 MSI 通路 • [USB] Qualcomm UCSI GLINK 修复 vSafe0V 违规；f_printer v6 与 usb-storage 超时防护落地新迭代 • [Specs] USB-IF 12 月 CTS/UCSI 3.2/PD 3.3 与 PCI-SIG 光铜互连持续演进，Linux 7.5 同步落地底层性能修复</description>
+    </item>
     <item>
       <title>[2026-12-25] Linus 平安夜紧急回退 PCI/PME 校验；PS883x DP Alt Mode 掉线与 vNTB 越界缺陷获定位；Linux 7.5 新增 USB-C 进液检测</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-25</link>
