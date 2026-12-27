@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 26 Dec 2026 01:03:10 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 01:02:52 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-27] AMD USB4 隧道端口 D3 PME/DPC 机制深挖与 Strix Halo 链路实测失陷；UCSI GLINK 35 补丁整合 Altmode/USB4 配置；PCIe 资源放置 v5 获 LX2160A 验证</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-27</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-27</guid>
+      <pubDate>Sun, 27 Dec 2026 09:05:00 +0800</pubDate>
+      <description>过去 24 小时 Linux 上游社区在 USB4/PCIe 电源协同、Type-C/UCSI 架构统一与 PCIe 桥窗分配等核心路径持续深入：`lore/linux-pci` 围绕 AMD USB4 隧道 Root Port 在 D3hot 下 PME MSI 返回 Unsupported Request 触发 DPC 断链的机理展开底层规范级拆解（`Lukas Wunner` 指出 `dpc_disable()` 遗留 Non-Fatal 位未清零及 PCIe r7.1 §7.8.4.4 UR 严重性问题），同日社区亦收到搭载 AMD Strix Halo（ROG Flow Z13）开启运行时挂起后导致 SanDisk USB4 SSD 与 ASM2464PD 硬盘盒建链失败的现场佐证；`lore/linux-usb` 迎来旨在合并 `pmic_glink_altmode` 与增加 UCSI 原生 USB4 端口配置的 35 补丁 v2 宏大系列，Sashiko AI 逐一审计并标出多项锁序与角色切换风险，同时 `usbnet` 发送竞态、`f_printer` v9、`cdns2` 32 位中断屏蔽及 `usbip` 清理路径同步推进；PCIe 方面，资源放置修复 v5 在双层交换机 LX2160A 平台验证通过，`dw-rockchip` 修复 L23 超时误阻断系统挂起的回归，Linux 7.5 主干亦完成 VMD 双根总线支持与 MSI-X 描述符修复的合并。
+
+• [PCIe] AMD USB4 隧道 Root Port D3 PME 触发 DPC 断链深挖，与 Strix Halo 实测故障相互印证 • [USB] UCSI `glink` 35 补丁 v2 统一 Altmode 与 USB4 端口编排，Sashiko 揭露时序与 UAF 隐患 • [xHCI] xHCI Sideband 改用 `udev` 指针消除 UAF，主干同步加固 `xhci_check_args()` 与队列归还锁 • [USB] `usbnet` TX 竞态、`f_printer` v9 与 Cadence `cdns2` 中断寄存器截断修复密集推进 • [Specs] USB-IF 12 月 UCSI 3.2/PD3 Q4 CTS 与 PCI-SIG 光互连 ECN 持续牵引内核演进</description>
+    </item>
     <item>
       <title>[2026-12-26] BCM4908 PCIe DMA/MSI 修复与 10-Bit Tag 端点支持推进；UCSI 逐端口 VBUS 控制与 f_printer v6 发布；AMD Renoir xHCI EP0 超时丢主控引关注</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-26</link>

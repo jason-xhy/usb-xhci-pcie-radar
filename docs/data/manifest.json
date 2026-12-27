@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-26T09:03:10+08:00",
-  "count": 3,
-  "latest_date": "2026-12-26",
+  "updated_at": "2026-12-27T09:02:52+08:00",
+  "count": 4,
+  "latest_date": "2026-12-27",
   "issues": [
+    {
+      "date": "2026-12-27",
+      "headline": "AMD USB4 隧道端口 D3 PME/DPC 机制深挖与 Strix Halo 链路实测失陷；UCSI GLINK 35 补丁整合 Altmode/USB4 配置；PCIe 资源放置 v5 获 LX2160A 验证",
+      "generated_at": "2026-12-27T09:05:00+08:00",
+      "stats": {
+        "raw_items_scanned": 163,
+        "usb_patches": 6,
+        "xhci_patches": 3,
+        "pcie_patches": 6,
+        "spec_updates": 4,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2026-12-26",
       "headline": "BCM4908 PCIe DMA/MSI 修复与 10-Bit Tag 端点支持推进；UCSI 逐端口 VBUS 控制与 f_printer v6 发布；AMD Renoir xHCI EP0 超时丢主控引关注",
