@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sun, 27 Dec 2026 01:02:52 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 04:18:00 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-28] TCPM 稳态 Rp 防抖与 AMD B550 xHCI S5 假唤醒重启；Renesas RZ/G3S PCIe 7 补丁扩容 512 MSI；SHPC 资源树保护获 QEMU 实测验证</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-28</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 12:20:00 +0800</pubDate>
+      <description>过去 24 小时 Linux 上游邮件列表与主干代码库持续围绕电源状态竞争、资源树安全回收与 SoC 控制器合规初始化展开深度治理：`lore/linux-usb` 提交针对 PD 3.x Source 发送能力消息期间 `SinkTxNG` 切换 1.5A Rp 触发 TCPM 电流上限震荡的修复，同时揭露 ASUS B550M（`1022:43ee`）开启 PCI-E 唤醒后 S5 关机异常热重启并验证可用 `XHCI_SPURIOUS_WAKEUP` 规避，而 `f_printer` 迭代至 v10、`qcom-pmic-typec` v4 与高通 PMIC 48 补丁架构重构亦引发维护者及 Sashiko AI 严格审计；`lore/linux-pci` 迎来 Renesas `rzg3s-host` 涵盖自主均衡、`VC0` 流控等待与 16 组 512 MSI 扩展的 7 补丁修复系列，且“仅释放 PCI 资源”v3 系列在 QEMU SHPC 热添加失败场景下通过实测；主干层面 Linus Torvalds 紧急回退引发工作站 PME 中断风暴的 PMCSR 校验变更，并将 `pci-v7.5-changes` 全链路 MPS 降级与 VMD 双根总线支持并入 Linux 7.5。
+
+• [USB] TCPM 修复无 PD 合约下 `SinkTxNG` 1.5A Rp 脉冲导致的电流限制震荡 • [xHCI] AMD B550M（`1022:43ee`）S5 关机后立即重启再现 `XHCI_SPURIOUS_WAKEUP` 边界 • [PCIe] Renesas `rzg3s-host` 7 补丁系列补齐 Gen3 均衡、VC0 握手与 512 MSI 支持 • [PCIe] SHPC 热插拔失败场景实证 PCI 资源树误删驱动内存区，`pci-v7.5` 落地全树 MPS 防护 • [USB] Sashiko AI 与维护者高强度拦截 `f_printer` v10 锁违例与 `qcom-pmic-typec` 状态膨胀</description>
+    </item>
     <item>
       <title>[2026-12-27] AMD USB4 隧道端口 D3 PME/DPC 机制深挖与 Strix Halo 链路实测失陷；UCSI GLINK 35 补丁整合 Altmode/USB4 配置；PCIe 资源放置 v5 获 LX2160A 验证</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-27</link>

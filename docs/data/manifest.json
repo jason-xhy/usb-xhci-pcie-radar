@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-27T09:02:52+08:00",
-  "count": 4,
-  "latest_date": "2026-12-27",
+  "updated_at": "2026-12-28T12:18:00+08:00",
+  "count": 5,
+  "latest_date": "2026-12-28",
   "issues": [
+    {
+      "date": "2026-12-28",
+      "headline": "TCPM 稳态 Rp 防抖与 AMD B550 xHCI S5 假唤醒重启；Renesas RZ/G3S PCIe 7 补丁扩容 512 MSI；SHPC 资源树保护获 QEMU 实测验证",
+      "generated_at": "2026-12-28T12:20:00+08:00",
+      "stats": {
+        "raw_items_scanned": 162,
+        "usb_patches": 5,
+        "xhci_patches": 4,
+        "pcie_patches": 7,
+        "spec_updates": 4,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2026-12-27",
       "headline": "AMD USB4 隧道端口 D3 PME/DPC 机制深挖与 Strix Halo 链路实测失陷；UCSI GLINK 35 补丁整合 Altmode/USB4 配置；PCIe 资源放置 v5 获 LX2160A 验证",
