@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 28 Dec 2026 04:18:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 01:03:10 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-29] Linux 7.5-rc1 合入 USB4STREAM 与双根总线 VMD；AMD USB4 隧道 Root Port D3 PME 防 DPC 掉链 v3 与 Intel VMD StorageD3Enable 补丁登场</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-29</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-29</guid>
+      <pubDate>Tue, 29 Dec 2026 09:05:00 +0800</pubDate>
+      <description>过去 24-72 小时 Linux 上游主干与邮件列表围绕 Linux 7.5-rc1 合并窗口及平台电源管理深层竞争持续演进：Linus Torvalds 正式合并 `usb-7.5-rc1`（含 Thunderbolt `USB4STREAM` 耦合、共享流控与 UCSI 3.2 角色能力位修正）；`lore/linux-pci` 与 `linux-usb` 重点聚焦跨子系统电源协同——AMD 提交 v3 补丁解决 USB4 隧道 Root Port 在 D3hot 发送 PME MSI 返回 UR 进而触发 DPC 锁死热插拔链路的问题，Intel 则针对 Nova Lake-S 等 VMD 平台提交 `StorageD3Enable` 父设备查找修复以消除 `s2idle` 下 `PS_ON#` 无法拉低导致的功耗异常。与此同时，Rust PCI 驱动模型推进至基于 RAII `DeviceEnableGuard` 的 QEMU EDU 全栈示例（v6），而 P2PDMA GPU 稀疏文件直通 I/O 遭遇 `syzbot` 页状态异常拦截，CXL 社区亦在 QEMU 上游落地物理端口 `PERST` 控制 FMAPI 命令。
+
+• [PCIe] AMD USB4 隧道 Root Port D3 PME 触发 DPC 链路禁用：v3 方案遭 Sashiko 与社区深度压测 • [PCIe] Intel VMD 修正 `StorageD3Enable` 归属查找，消除 Nova Lake-S `s2idle` 功耗倒挂 • [USB] Linux 7.5-rc1 正式吸纳 `usb-7.5-rc1`：USB4STREAM 耦合、DMA 隧道流控与 UCSI 3.2 对齐落地 • [xHCI] xHCI 主干接连修复 DbC 队列卡死、16K/64K 页 Sub-page Sideband 映射与 OS 所有权回退 • [PCIe] Rust PCI 抽象以 `DeviceEnableGuard` 收口使能计数泄漏，P2PDMA GPU DIO 遭 `syzbot` 拦截</description>
+    </item>
     <item>
       <title>[2026-12-28] TCPM 稳态 Rp 防抖与 AMD B550 xHCI S5 假唤醒重启；Renesas RZ/G3S PCIe 7 补丁扩容 512 MSI；SHPC 资源树保护获 QEMU 实测验证</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-28</link>

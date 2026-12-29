@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-28T12:18:00+08:00",
-  "count": 5,
-  "latest_date": "2026-12-28",
+  "updated_at": "2026-12-29T09:03:10+08:00",
+  "count": 6,
+  "latest_date": "2026-12-29",
   "issues": [
+    {
+      "date": "2026-12-29",
+      "headline": "Linux 7.5-rc1 合入 USB4STREAM 与双根总线 VMD；AMD USB4 隧道 Root Port D3 PME 防 DPC 掉链 v3 与 Intel VMD StorageD3Enable 补丁登场",
+      "generated_at": "2026-12-29T09:05:00+08:00",
+      "stats": {
+        "raw_items_scanned": 162,
+        "usb_patches": 6,
+        "xhci_patches": 5,
+        "pcie_patches": 6,
+        "spec_updates": 4,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2026-12-28",
       "headline": "TCPM 稳态 Rp 防抖与 AMD B550 xHCI S5 假唤醒重启；Renesas RZ/G3S PCIe 7 补丁扩容 512 MSI；SHPC 资源树保护获 QEMU 实测验证",
