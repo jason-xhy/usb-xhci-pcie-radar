@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 29 Dec 2026 01:03:10 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 01:02:25 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-31] acpiphp 热插拔桥窗口与 USB4 D3 PME 链路再掀深水区博弈；UVC Gadget/DWC3 并发链四连修与 xhci-pci 睡眠断电跨架构编译报错</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-31</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2026-12-31</guid>
+      <pubDate>Thu, 31 Dec 2026 09:05:00 +0800</pubDate>
+      <description>过去 24-72 小时 Linux 上游邮件列表在节末迎来新一轮高密度底层修补与 AI 审查（Sashiko / LKP）碰撞：PCI 侧围绕 Thunderbolt 3/USB4 热插拔桥窗口与 D3 PME 链路稳定性的讨论进入深水区——Christoph Loy 提交 `[PATCH v2 0/4] PCI: acpiphp: Fix bridge window assignment on rescan` 修复非热插拔桥下 Thunderbolt NHI 资源误落系统内存与 `bridge_d3` 竞争，但 Sashiko 在 4 枚补丁中扫出 16 项回归隐患；AMD USB4 隧道 Root Port D3 PME 议题则收到社区基于 Strix Point 与 HP G4 底座的两种替代原型（`drivers/thunderbolt` 异步唤醒 vs `pci-acpi.c`）并获 Mika Westerberg 回应。USB 侧 Sasha Levin 提交 4 补丁联修 UVC Gadget 与 `dwc3` 等时传输失败返回/worker 死锁竞争，Felix Huang 修复 UVC `dwFrameInterval` 导致的 1 字节 `bLength` 溢出，Olliver Schinagl 提出的 `xhci-pci` 睡眠期 Apple SD 读卡器断电补丁则在 `powerpc-randconfig` 下触发 `kernel test robot` 构建失败。
+
+• [PCIe] `acpiphp` 热插拔桥窗口重扫 v2 修复 Thunderbolt 3 NHI 枚举，但递归清理波及在役设备遭 Sashiko 红牌警示 • [PCIe] AMD USB4 隧道 Root Port D3 PME 出现双路替代原型，Broadwell MacBook 唤醒暴露桥总线号丢失 • [USB] UVC Gadget / DWC3 死锁与工作者竞态四补丁联修；`dwFrameInterval` 越界溢出获 v2 修复 • [xHCI] `xhci-pci` Apple SD 读卡器睡眠断电 v2 触及 `powerpc-randconfig` 编译失败；7.5 主干强化 DbC 与握手稳定性 • [USB] Aspeed vhub、MIDI 2.0 Gadget 与 `syzbot` KMSAN 集中清零并发与信息泄漏债</description>
+    </item>
     <item>
       <title>[2026-12-29] Linux 7.5-rc1 合入 USB4STREAM 与双根总线 VMD；AMD USB4 隧道 Root Port D3 PME 防 DPC 掉链 v3 与 Intel VMD StorageD3Enable 补丁登场</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-29</link>

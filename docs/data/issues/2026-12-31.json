@@ -1,0 +1,433 @@
+{
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T09:05:00+08:00",
+  "window": "过去 24-72 小时上游补丁、AI 静态/回归审计与规范生态动态",
+  "headline": "acpiphp 热插拔桥窗口与 USB4 D3 PME 链路再掀深水区博弈；UVC Gadget/DWC3 并发链四连修与 xhci-pci 睡眠断电跨架构编译报错",
+  "executive_summary": "过去 24-72 小时 Linux 上游邮件列表在节末迎来新一轮高密度底层修补与 AI 审查（Sashiko / LKP）碰撞：PCI 侧围绕 Thunderbolt 3/USB4 热插拔桥窗口与 D3 PME 链路稳定性的讨论进入深水区——Christoph Loy 提交 `[PATCH v2 0/4] PCI: acpiphp: Fix bridge window assignment on rescan` 修复非热插拔桥下 Thunderbolt NHI 资源误落系统内存与 `bridge_d3` 竞争，但 Sashiko 在 4 枚补丁中扫出 16 项回归隐患；AMD USB4 隧道 Root Port D3 PME 议题则收到社区基于 Strix Point 与 HP G4 底座的两种替代原型（`drivers/thunderbolt` 异步唤醒 vs `pci-acpi.c`）并获 Mika Westerberg 回应。USB 侧 Sasha Levin 提交 4 补丁联修 UVC Gadget 与 `dwc3` 等时传输失败返回/worker 死锁竞争，Felix Huang 修复 UVC `dwFrameInterval` 导致的 1 字节 `bLength` 溢出，Olliver Schinagl 提出的 `xhci-pci` 睡眠期 Apple SD 读卡器断电补丁则在 `powerpc-randconfig` 下触发 `kernel test robot` 构建失败。",
+  "stats": {
+    "raw_items_scanned": 164,
+    "usb_patches": 7,
+    "xhci_patches": 3,
+    "pcie_patches": 7,
+    "spec_updates": 4,
+    "ecosystem_items": 4
+  },
+  "key_takeaways": [
+    {
+      "domain": "PCIe",
+      "impact": "HIGH",
+      "title": "`acpiphp` 热插拔桥窗口重扫 v2 修复 Thunderbolt 3 NHI 枚举，但递归清理波及在役设备遭 Sashiko 红牌警示",
+      "summary": "Dell XPS 15 9570（Alpine Ridge TB3）开机后热插拔底座时，非热插拔桥 `03:00.0` 下延迟上电的 NHI（`8086:15d9`）因桥窗口此前被置空而落入系统内存空间。v2 补丁系列重配桥窗口并加 `pm_runtime_get_sync()` 保护，但 Sashiko AI 指出 `acpiphp_sanitize_bus()` 递归与无条件重赋窗口会冲刷在役子设备与并发 `pci_resize_resource()`。"
+    },
+    {
+      "domain": "PCIe",
+      "impact": "HIGH",
+      "title": "AMD USB4 隧道 Root Port D3 PME 出现双路替代原型，Broadwell MacBook 唤醒暴露桥总线号丢失",
+      "summary": "针对 AMD Strix Point + HP Thunderbolt Dock G4，社区实测提交 `drivers/thunderbolt` 隧道变化异步 `pm_request_resume()` 与 `pci-acpi.c` 两条替代路径并与 Mika Westerberg 展开评估；同日 Olliver Schinagl 提交 v2 补丁，在 `pci_pm_resume_noirq()` 平台 `_PS0` 轮询 AHCI SSD 类别码前先恢复 PCI 桥总线号。"
+    },
+    {
+      "domain": "USB",
+      "impact": "HIGH",
+      "title": "UVC Gadget / DWC3 死锁与工作者竞态四补丁联修；`dwFrameInterval` 越界溢出获 v2 修复",
+      "summary": "针对同步完成请求的 UDC（如 `udc-xilinx`、`at91_udc`）触发 `video->req_lock` 递归死锁及 `dwc3` 等时启动失败返回错误码引发的 KASAN UAF，Sasha Levin 提出 4 补丁联修；Felix Huang 拦截 ≥58 项 `dwFrameInterval` 导致 1 字节 `bLength` 回绕的宿主机解析崩溃。"
+    },
+    {
+      "domain": "xHCI",
+      "impact": "MEDIUM",
+      "title": "`xhci-pci` Apple SD 读卡器睡眠断电 v2 触及 `powerpc-randconfig` 编译失败；7.5 主干强化 DbC 与握手稳定性",
+      "summary": "Olliver Schinagl 尝试在系统休眠期间对 Apple SD 读卡器所在 xHCI/PCI 路径断电的 v2 补丁，于 12 月 31 日凌晨遭 Intel 0-day `kernel test robot` 报出 `powerpc-randconfig-2200-20261231` 构建错误；主干方面，`xhci-dbc`、`xhci-sideband` 与 `xhci_handshake()` 修复仍持续巩固 7.5 基线。"
+    },
+    {
+      "domain": "USB",
+      "impact": "MEDIUM",
+      "title": "Aspeed vhub、MIDI 2.0 Gadget 与 `syzbot` KMSAN 集中清零并发与信息泄漏债",
+      "summary": "`aspeed-vhub` 剥离自旋锁内的 `clk_disable_unprepare()` 与异步中断 UAF，`f_midi2` 为 `transmit()` 与 `unbind` 竞态补齐自旋锁保护；同日 `syzbot` 在 `sisusb_send_bulk_msg` 与 `tty_init_dev` 分别捕获 KMSAN 信息泄漏与 KASAN 释放后使用，印证 Greg KH 在 7.5-rc1 所言自动化工具对 USB 历史栈的持续扫雷。"
+    }
+  ],
+  "upstream_patches": [
+    {
+      "domain": "PCIe",
+      "status": "Patch v2 0/4 / AI Review",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci/hotplug/acpiphp & drivers/pci/setup-bus.c",
+      "title": "[PATCH v2 0/4] PCI: acpiphp: Fix bridge window assignment on rescan",
+      "author": "Christoph Loy / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261230183704.20702-1-loy.christoph@gmail.com/",
+      "analysis": "直击 Dell XPS 15 9570（Intel Alpine Ridge Thunderbolt 3）开机后热插拔扩展坞失灵的根因：Root Port 由 `pciehp` 托管，而 Thunderbolt 主机控制器 NHI（`8086:15d9`）挂在非热插拔桥 `03:00.0` 下。开机空载时该桥窗口被禁用，数秒后固件上电 NHI 并触发 ACPI Notify，但 `acpiphp_native_scan_bridge()` 仅扫描桥下设备而未配置桥自身窗口，导致 NHI BAR 被分配进系统内存 `[mem 0x00100000-0x0013ffff]`。v2 四补丁系列依次限定 `pci_prepare_next_assign_round()` 仅释放待重分配子树窗口（1/4）、为重扫的非热插拔桥补齐窗口配置（2/4）、跳过无需分配的在役桥以防关闭活 Prefetchable MMIO 窗口（3/4），并在 `pci_assign_unassigned_bridge_resources()` 期间通过 `pm_runtime_get_sync()` 防止 `bridge_d3` 并发挂起写坏桥窗口（4/4）。但 `sashiko-bot` 在四枚补丁中共检出 16 项问题（含 2 High：2/4 中递归 `acpiphp_sanitize_bus()` 可能摘除无关在役设备、重配桥资源打断活跃子设备，以及 3/4 与 `pci_resize_resource()` 竞态、x86 资源普查后标志位清零等），v3 仍需大幅收窄作用域。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Discussion / Prototype",
+      "impact": "HIGH",
+      "subsystem": "drivers/thunderbolt & drivers/pci/pci-acpi.c",
+      "title": "Re: [PATCH v3 0/3] PCI: Disable PME IRQ in D3 on AMD USB4 tunneled Root Ports",
+      "author": "Marco Sousa / Mika Westerberg",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261230110234.GA2914@qnap.lan/",
+      "analysis": "围绕 AMD Strix Point 平台（ASUS Zenbook S 16 UM5606WA，`1022:150a`，`FADT PCIEXP_WAK=0`）连接 HP Thunderbolt Dock G4（`8086:0b26` + `igc 8086:5502`）在 D3 下触发 PME MSI UR 进而引发 DPC 断链的问题，Marco Sousa 在 `v7.3.6-arch1` 实测并反馈了两种绕过 `no_d3_pme_irq` 竞态的替代方案：方案一在 `drivers/thunderbolt` 监听主机 PCIe 隧道变更并异步调用 `pm_request_resume()` 唤醒关联的 PCIe 端口；方案二在 `drivers/pci/pci-acpi.c` 调整 ACPI 电源状态行为。Thunderbolt 子系统维护者 Mika Westerberg 对该实测反馈给出技术回应，推动该疑难议题在跨 PCI/USB4 边界上寻求更干净的唤醒语义。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch v2 / AI Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/pci-driver.c",
+      "title": "[PATCH v2] PCI/PM: Restore bridge bus numbers before platform power-up",
+      "author": "Olliver Schinagl / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261230114054.18269-1-oliver+list@schinagl.nl/",
+      "analysis": "在 Broadwell 时代 MacBook（实测 MacBookPro12,1）上，系统睡眠唤醒时 PCI 桥的总线号寄存器会复位为 `0`，而 `pci_pm_resume_noirq()` 中的 `pci_pm_default_resume_early()` 先调用 `pci_power_up()` -> `platform_pci_set_power_state()`，而后才调用 `pci_restore_state()` 写回配置空间。挂接 AHCI SSD 的根端口 RP06 其 ACPI `_PS0` 方法会在平台侧上电过程中直接轮询下游 SSD 的 Class Code 直到链路就绪，若总线号仍为 `0` 则固件访问必然失败。v2 新增 `pci_pm_restore_busnrs()` 在平台上电前提前恢复桥总线号。Sashiko 提示当 `CONFIG_PM=y && CONFIG_SUSPEND=n` 时新辅助函数存在未使用的编译警告风险，作者确认已准备 v3 修正。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch / AI Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/endpoint/functions/pci-epf-test.c",
+      "title": "[PATCH] PCI: endpoint: test: Flush posted writes before outbound unmap",
+      "author": "Liang Hao / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261230140614.18128-1-haohlliang@gmail.com/",
+      "analysis": "此前提交 `08cac1006bfc` 将 `pci_epc_mem_unmap()` 移入循环内部，但循环外残留的 `usleep_range()` 延迟已无法覆盖先拆映射的窗口，导致 CPU WRITE/COPY 测试路径在 PCIe Posted Write 尚未到达对端 Root Complex（RC）内存前就撕毁出站 iATU 映射，引发数据包丢失与 RC 校验和失败。补丁改为在 `unmap` 前读取映射窗口末尾字节，利用 PCIe 非投递读（Non-Posted Read）的严格保序语义冲刷（flush）在途写事务。但 Sashiko AI 检出 5 项问题（含 1 High：对 `DMA_FROM_DEVICE` 属性的 RC 缓冲执行 `readb()` 可能触发读错误/故障，以及 DMA 路径移除延时后缺乏显式 posted-write 排空）。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch v2 / AI Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/controller/dwc/pci-keystone.c",
+      "title": "[PATCH v2] PCI: keystone: Deinitialize endpoint on remove",
+      "author": "Guangshuo Li / Marek Vasut / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20261230131630.1745139-1-lgs201920130244@gmail.com/",
+      "analysis": "TI Keystone PCIe 控制器在 Endpoint（EP）模式下，`ks_pcie_probe()` 通过 `dw_pcie_ep_init()` 与 `pci_epc_init_notify()` 激活端点状态机，但 `ks_pcie_remove()` 仅关闭 Runtime PM 与 PHY 而未清理 EP 状态，造成驱动解绑后端点 eDMA、debugfs、出站 iATU MSI 映射及 EPC 内存窗口依然残留活动。v2 依 Marek Vasut 建议将控制器模式缓存在 `struct keystone_pcie` 中，并在 `ks_pcie_remove()` 停机前按序执行 `pci_epc_deinit_notify()` 与 `dw_pcie_ep_deinit()`（并解释了为何不能把 notify 下沉到公共 `dw_pcie_ep_deinit()` 以防探针回滚误触发）。Sashiko 指出在 EP 拆解前仍缺少停链路（link stop）且 `devres` 销毁 `pci_epc` 的顺序仍有调整空间。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch v3 / Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/hotplug/acpiphp_glue.c",
+      "title": "Re: [PATCH v3 1/2] PCI: acpiphp: Add requisite locking to acpiphp_enable_slot()",
+      "author": "Rafael J. Wysocki / Ilpo Järvinen",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/bd737336-a27f-dc47-46f7-c21e8946b04a@linux.intel.com/",
+      "analysis": "`acpiphp_enable_slot()` 长期在未持有 `acpi_scan_lock` 的状态下调用 `acpi_bus_scan()`；若直接加锁，又会与持有 `acpi_scan_lock` 并等待 sysfs `power` 属性 `kernfs` 锁的 `acpiphp_unregister_hotplug_slot()` 形成 AB-BA 死锁。Rafael J. Wysocki 在 v3 中类比 `lock_device_hotplug_sysfs()` 引入 `acpi_scan_lock_acquire_sysfs()` 以安全获取锁，Intel PCI 维护者 Ilpo Järvinen 于 12 月 30 日参与审阅并跟进细节。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch 0/3 / AI Review",
+      "impact": "LOW",
+      "subsystem": "drivers/pci/controller/pci-host-common.c & dt-bindings",
+      "title": "[PATCH 2/3] dt-bindings: PCI: Add Phytium PS PCIe ECAM compatible",
+      "author": "Cui Chao / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/3172c83cf30478b9a79a879129765906d4105f3f.1798627369.git.cuichao1753@phytium.com.cn/",
+      "analysis": "飞腾（Phytium）PS 系列 PCIe 主机桥提出在设备树绑定中允许多个 PCIe 主机桥在 `bus-range`、ECAM 及 MMIO/IO 窗口互不重叠的前提下共享同一软件 PCI Domain 编号（新增 `phytium,ps-pcie-ecam` 兼容属性并回退至 `pci-host-ecam-generic`，配合 `pci_domain_reuse_ecam_bus_ops`）。但 Sashiko AI 严厉提示 Patch 3 直接覆写 `bridge->domain_nr` 会破坏 `ida_free()` 对称性并绕过 DT 域保留校验，要求重新评估域号管理设计。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Build Failure (0-day CI)",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/host/xhci-pci.c",
+      "title": "Re: [PATCH v2] usb: xhci-pci: Power off Apple SD card reader across system sleep",
+      "author": "Olliver Schinagl / kernel test robot",
+      "date": "2026-12-31",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261231015251.KDl15GPk-lkp@intel.com/",
+      "analysis": "Olliver Schinagl 提交 v2 补丁尝试在系统休眠期间切断部分 MacBook 上通过 PCIe/xHCI 挂接的 Apple SD 读卡器电源以降低睡眠漏电，但 12 月 31 日凌晨 Intel 0-day 测试机器人（`lkp@intel.com`）在 `powerpc-randconfig-2200-20261231` 配置下测出构建错误，提示补丁依赖了特定配置宏或缺失 `CONFIG_PM`/架构桩函数隔离，需待作者重发 v3 修复跨配置编译。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Mainline",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/host/xhci-dbgcap.c",
+      "title": "xhci: dbc: advance transfer ring dequeue pointer",
+      "author": "Mathias Nyman",
+      "date": "2026-12-11",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/07c25043b233834ee0c407f41875161f4fea1bb6",
+      "analysis": "上游在 7.5 合并窗口期持续消化近期 xHCI 主干关键回归修复：由于 `7ee645963075` 移除了 `ring->num_trbs_free` 并改由 `enqueue`/`dequeue` 差值计算剩余 TRB，而 xHCI Debug Capability（DbC）传输完成处理 `dbc_handle_xfer_event()` 漏掉了推进 `ring->dequeue`，导致单段环发送满 254 个 TRB（260,096 字节）后即永久卡死。该提交已合入主干彻底修复 DbC 大数据量串口/日志传输中断。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Mainline",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/host/xhci-pci.c & xhci.c",
+      "title": "usb: xhci: Use update_device overrides for tunnel reporting",
+      "author": "Konrad Dybcio / Mathias Nyman",
+      "date": "2026-12-11",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/24499a5398a84c871a12169ba7ca4c3d8f513532",
+      "analysis": "Thunderbolt/USB4 框架依赖 USB 核心在隧道端口上建立的 `device_link` 电源/拓扑关联。该主干提交将 Intel 专属隧道检测逻辑下沉至 `xhci-pci.c` 的 `.update_device` 覆写回调，同时在通用 `update_device()` 路径保留基于 xHCI 标准 `PORTSC.TM`（Tunnel Mode）位的状态上报，并解除 `CONFIG_PM` 对隧道上报的错误门控，为非 Intel xHCI/USB4 控制器（如高通、AMD 平台）提供统一设备链接基础。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch 0/4 / AI Review",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/gadget/function/uvc* & drivers/usb/dwc3",
+      "title": "[PATCH 0/4] usb: gadget: uvc: fix a deadlock and two races of the workers",
+      "author": "Sasha Levin / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261230161227.2525169-1-sashal@kernel.org/",
+      "analysis": "针对在 `usb_ep_queue()` 内部同步回调完成函数的 UDC（如 `udc-xilinx`、`at91_udc`、`renesas_usbhs`），UVC Gadget 内核线程会在持有 `video->req_lock` 时重入 `uvc_video_complete()` 引发关中断自旋锁死锁、卡死整个 CPU。Sasha Levin 提出四补丁联动修复：1/4 将 kthread worker 与 workqueue 销毁推迟到最后一个 V4L2 用户关闭以防 `VIDIOC_STREAMON` 空指针解引用；2/4 在 `uvcg_video_disable()` 等待 `hw_submit` 完成防止新旧流篡改 `req_free` 链表；3/4 修复 `dwc3` 等时 Start Transfer 失败时已接管请求却向上返回错误码导致的双释放/UAF；4/4 安全移除 `usb_ep_queue()` 外层的 `video->req_lock`。Sashiko AI 在 3/4 与 4/4 中提示 `-EFAULT` 下可能移除错误请求及 `trace_usb_ep_queue()` 潜在 UAF 边界，仍需细化。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch v2 / AI Verified",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/gadget/function/uvc_configfs.c",
+      "title": "[PATCH v2] usb: gadget: uvc: validate dwFrameInterval count against bLength",
+      "author": "Felix Huang / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261230-uvc-dwframeinterval-count-check-v2-1-7cd40ab303fd@gmail.com/",
+      "analysis": "UVC 帧描述符总长为 `26 + 4 * n` 字节，其中 `bLength` 仅为 1 字节无符号整数。向 ConfigFS `dwFrameInterval` 写入 ≥58 个帧间隔条目时，`__uvcg_fill_strm()` 填充描述符将导致 `bLength` 发生 8 位整数回绕溢出，致使 USB 宿主机枚举解析描述符失败。补丁参照 `uvcg_extension_check_size()` 在分配内存前校验 `UVC_DT_FRAME_*_SIZE()`（在 QEMU `dummy_hcd` 实测 57 项成功、58 项返回 `-EINVAL` 并保留原值）。v1 曾因无速率限制 `pr_warn()` 可被非特权用户刷爆 dmesg 遭 Sashiko 点名，v2 改用 `pr_warn_ratelimited()` 后获得审查放行。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / AI Review",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/gadget/udc/aspeed-vhub/core.c",
+      "title": "[PATCH] usb: gadget: aspeed-vhub: free IRQ and disable clock outside spinlock on remove",
+      "author": "Yuansheng Yang / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261230175210.1827302-1-0xbeac@gmail.com/",
+      "analysis": "BMC 常用的 `aspeed-vhub` 驱动在 `ast_vhub_remove()` 中持有 `spin_lock_irqsave(&vhub->lock)` 期间调用可睡眠的 `clk_disable_unprepare()`（获取 `prepare_lock` 互斥量）与 `reset_control_assert()`，触发原子上下文睡眠告警；同时未同步释放 `devm` 托管的 `ast_vhub_irq()` 就先注销端口并释放 `vhub->ep0_bufs`，导致在途硬中断仍可能访问已停时钟的 MMIO 或已释放 DMA 内存。补丁在移除入口先屏蔽确认中断并释放 IRQ，再于锁外关时钟与复位；Sashiko 补充指出 `probe()` 失败回滚路径仍存在无时钟访问 MMIO 风险。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / Race Fix",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/gadget/function/f_midi2.c",
+      "title": "[PATCH] usb: gadget: f_midi2: add lock to transmit",
+      "author": "Guilherme Giacomo Simoes",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261230191053.303256-1-trintaeoitogc@gmail.com/",
+      "analysis": "USB MIDI 2.0 Gadget（`f_midi2`）在 `set_alt` / `disable` / `unbind` 与 `f_midi2_ump_trigger()` -> `f_midi2_begin_transmit()` 并发执行时缺乏传输状态互斥，可致资源释放后仍发起传输产生 UAF 崩溃。补丁在 `f_midi2_alloc()` 初始化传输自旋锁并引入 `stopped` 与 `transmit_pending` 标志位，利用 `spin_trylock_irqsave()` 协调触发路径与解绑路径的临界区。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / Optimization",
+      "impact": "LOW",
+      "subsystem": "drivers/usb/misc/onboard_usb_dev*",
+      "title": "[PATCH] usb: misc: onboard_usb_dev: Avoid duplicated onboard_dev_match array",
+      "author": "Krzysztof Kozlowski",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261230185032.700903-2-krzysztof.kozlowski@oss.qualcomm.com/",
+      "analysis": "`onboard_usb_dev` 驱动此前将 `struct of_device_id onboard_dev_match[]` 数组直接定义在同时被 `onboard_usb_dev.c` 与 `onboard_usb_dev_pdevs.c` 包含的头文件中，导致只读匹配表及其 `onboard_dev_pdata` 在磁盘镜像与运行时内存中均被重复编译两份。补丁将实表移入 `onboard_usb_dev.c` 并在头文件改以 `ONBOARD_DEV_LIST()` 宏展开生成，消除冗余占用。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / Quirk & Review",
+      "impact": "LOW",
+      "subsystem": "drivers/usb/class/cdc-acm.c",
+      "title": "[PATCH] USB: cdc-acm: add NO_NOTIFICATION_EP quirk for NoronDX touch panel",
+      "author": "Filip Schauer / sashiko-bot",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20261230174645.864540-1-filip@mg6.at/",
+      "analysis": "NoronDX 街机控制器触控面板（USB ID `2e3c:5767`）采用 CDC ACM 功能且在描述符声明支持 `SET_LINE_CODING` 与 `SET_CONTROL_LINE_STATE`（`bmCapabilities 0x02`），但省略了控制接口的中断通知端点，致使 Linux `acm_probe()` 拒绝绑定并回落到不支持 DTR/RTS 控制的 `usbserial_generic`。补丁新增 `NO_NOTIFICATION_EP` quirk 以匹配 Windows `usbser.sys` 兼容行为。此外 `cdc-acm` 另有一枚 v4 补丁正待审，取消 RX 错误冷却期对 TTY 写唤醒的阻塞。"
+    },
+    {
+      "domain": "USB",
+      "status": "Fuzzer Bug Report",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/misc/sisusbvga/ & drivers/tty",
+      "title": "[syzbot] [usb?] KMSAN: kernel-usb-infoleak in sisusb_send_bulk_msg",
+      "author": "syzbot",
+      "date": "2026-12-30",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/6b359725.6a70fc7c.20349.000f.GAE@google.com/",
+      "analysis": "`syzbot` 在上游主干（`a79543c10b20`，Debian Clang 22.1.8，i386）捕获 `sisusbvga` 驱动 `sisusb_send_bulk_msg()` 的 KMSAN 未初始化内核内存经 USB Bulk 传输泄漏缺陷；同日另报出疑似 USB 串口/虚拟终端触发的 `KASAN: slab-use-after-free Write in tty_init_dev (2)`（含完整 C 复现器并由 AI 二分指向特定提交），提示老旧 USB 杂项与 TTY 耦合路径仍是模糊测试高发区。"
+    }
+  ],
+  "spec_updates": [
+    {
+      "org": "USB-IF",
+      "domain": "Specs",
+      "baseline": "USB4 v2.0 (80/120Gbps) · USB4_CTSs_2026_12 · USB4CV 1.10.0.0",
+      "status": "Active CTS",
+      "date": "2026-12",
+      "title": "USB4 12 月合规套件（`USB4_CTSs_2026_12.zip`）与跨平台 `USB4CV 1.10.0.0` 持续护航 80/120Gbps",
+      "url": "https://www.usb.org/document-library/usb4cv-compliance-test-specification",
+      "analysis": "截至 12 月末，USB-IF 文档库置顶维护 `USB4_CTSs_2026_12.zip` 合规测试规范包及 Windows/Linux 双端 `USB4CV 1.10.0.0` 工具，持续对齐 USB4 Version 2.0（PAM-3 编码双向 80Gbps 与非对称 120Gbps/40Gbps）下的端口链路训练、信用流控与隧道协议一致性校验；同列发布的 `USB Audio v4.0_1.zip` 亦进一步夯实低功耗音频卸载生态。"
+    },
+    {
+      "org": "USB-IF",
+      "domain": "USB",
+      "baseline": "USB PD R3.3 V1.0 · UCSI Revision 3.2 · USB PD3 CTS Q4 2026",
+      "status": "Active Specification",
+      "date": "2026-12",
+      "title": "USB PD R3.3 V1.0 与 UCSI 3.2 / Source Power V1.2 确立年末供电与系统接口规范基线",
+      "url": "https://www.usb.org/document-library/usb-power-delivery",
+      "analysis": "USB-IF 在 Q4 2026 集中落地的 `USB_PD_R3.3_V1.0.zip`（将动态电源供应 DPS 等 ECN 固化入正本）、`USB-C Source Power Test Specification V1.2`（2026-11-04）、`USB PD3 CTS Q4 2026 OR.zip` 与 `UCSI Revision 3.2` 构成当前 Type-C 供电与 OS 策略管理标准基线，直接指导内核 `tcpm`、`ucsi` 角色切换能力上报与 240W EPR/AVS 充电器认证。"
+    },
+    {
+      "org": "PCI-SIG",
+      "domain": "PCIe",
+      "baseline": "PCIe 8.0 Draft 0.5 (256 GT/s) · PCIe 7.0 (128 GT/s) · Optical / CEM",
+      "status": "Active Draft & Pathfinding",
+      "date": "2026-12",
+      "title": "PCIe 8.0 Draft 0.5 与光互连/CEM 演进保持年终基线，2028 定稿目标清晰",
+      "url": "https://pcisig.com/blog/pcier-80-specification-draft-05-now-available-track-2560-gts-transfer-speeds-2028",
+      "analysis": "12 月末 PCI-SIG 未发布全新公开新闻稿或 ECN，技术路线维持既定节奏：PCIe 7.0（128 GT/s）已于 2025 年 6 月向成员定稿发布，PCIe 8.0 Draft 0.5（目标 256.0 GT/s、x16 双向 1 TB/s，计划 2028 年定稿）已于 2026 年 5 月释放给成员启动早期 PHY 与控制器原型验证；PCI-SIG 官方博客近期重点聚焦 PCIe 光互连（Optical Interconnect）、面向 AI/HPC 高功耗加速卡的 CEM 外形演进与嵌入式 FPGA 系统应用。"
+    },
+    {
+      "org": "Intel xHCI Spec",
+      "domain": "xHCI",
+      "baseline": "Intel xHCI Rev 1.2x · USB3CV/XHCICV Nov 2026 · XHSETT 3.0.1.0",
+      "status": "CTS & Platform Errata",
+      "date": "2026-12",
+      "title": "USB3CV/XHCICV 11 月套件与平台 xHCI PM LC Timer / Audio Offload 勘误协同",
+      "url": "https://www.usb.org/document-library/usb3cv-and-xhcicv-compliance-test-specifications",
+      "analysis": "2026 年末暂无新版 Intel xHCI 宿主控制器规范公开勘误发布，合规验证仍以 `USB3CV_XHCICV_CTSs_November_2026.zip` 与 `XHSETT 3.0.1.0` 为准。工程侧需持续关注各代 Intel PCH/Core 勘误表中记载的 xHCI 电源管理链路定时器（PM LC Timer，部分步进 10 us vs 4 us 豁免）、USB 3.2 Gen 1 LFPS 突发偏差及集线器后全速等时音频卸载（Intel SST）交互限制。"
+    }
+  ],
+  "ecosystem_news": [
+    {
+      "domain": "USB",
+      "category": "Kernel & AI Tooling",
+      "date": "2026-12-28",
+      "source": "Phoronix",
+      "title": "Linux 7.5 合入 `USB4STREAM` 耦合，AI/LLM 机器人开始大规模清理 USB Gadget 历史积弊",
+      "url": "https://www.phoronix.com/news/Linux-7.5-USB",
+      "analysis": "Phoronix 重点报道了 Greg Kroah-Hartman 提交的 Linux 7.5 USB/Thunderbolt 主干拉取请求：Intel 扩展的 `USB4STREAM` 耦合支持三机及以上链式 USB4/Thunderbolt 拓扑中的中间主机绕过本地 CPU 与用户态拷贝直接透传数据流；更具风向标意义的是 Greg KH 与近期 `lore/linux-usb` 邮件流（`sashiko-bot`、静态分析器及 LLM 补丁）均印证 AI 自动化审计正深度介入历史最复杂、最容易出现锁/UAF 漏洞的 USB Gadget 子系统。"
+    },
+    {
+      "domain": "PCIe",
+      "category": "CXL & Data Center",
+      "date": "2026-12-30",
+      "source": "Tom's Hardware / Industry",
+      "title": "2026 年底企业级 CXL 落地复盘：单机内存扩展普及，多主机硬件交换池化仍受制于交换芯片",
+      "url": "https://pcisig.com/blog/evolving-pcie-technology-use-cases-ai-infrastructure-performance-scalability-and-connectivity",
+      "analysis": "年末产业观察与算力基础设施分析显示，当前数据中心对 CXL over PCIe 的实际生产部署仍高度集中在直连 AIC/模组形态的单机内存容量与带宽扩展；而跨主机动态内存池化与硬件共享则仍受限于商用认证 CXL 3.x 交换芯片供货稀缺及内核/固件生态成熟度，暂以 QEMU 仿真与小规模实验验证为主。"
+    },
+    {
+      "domain": "USB",
+      "category": "Thunderbolt 5 / Storage",
+      "date": "2026-12-30",
+      "source": "Silicon & Storage Ecosystem",
+      "title": "USB4 v2 / Thunderbolt 5 80Gbps 外置 NVMe RAID 阵列加速普及，PCIe Gen 5 SSD 年底现价格倒挂窗口",
+      "url": "https://www.phoronix.com/news/ReactOS-2026-Arbiter",
+      "analysis": "依托 Intel Barlow Ridge（`JHL9580`/`JHL9480`）与 Z890 等平台原生 80/120Gbps 通道，多盘位 Thunderbolt 5 NVMe RAID 外置盒在年底专业 8K 影视制作场景实测已稳定逼近 ~6,600 MB/s；而存储介质端因年末供应链波动与促销，部分旗舰 PCIe Gen 5 NVMe SSD 在零售端甚至短暂低于上一代 Gen 4 高端型号报价。同时开源兼容层 ReactOS 年底合入现代硬件引导与 PCI 资源仲裁改进，并已取得初步 USB 3.0 支持进展。"
+    },
+    {
+      "domain": "PCIe",
+      "category": "Rust & GPU Firmware",
+      "date": "2026-12-30",
+      "source": "lore/linux-pci",
+      "title": "Rust `nova-core` GPU 驱动推进 `fwctl` 固件控制接口以管理 vGPU",
+      "url": "https://lore.kernel.org/linux-pci/DNY761XTLSLO.3T4WVMZKER4SX@kernel.org/",
+      "analysis": "在 Danilo Krummrich 审阅下，面向现代 NVIDIA GPU 的 Rust 开源内核驱动 `nova-core` 正推进 v6 版 `NOVA_CORE_FWCTL`（依赖 `RUST_FWCTL_ABSTRACTIONS`），允许用户态工具通过标准化 `fwctl` 接口查询并管理支持的 vGPU 类型，标志着 Rust PCIe 硬件抽象正向服务器 GPU 虚拟化控制面纵深延伸。"
+    }
+  ],
+  "watchlist": [
+    {
+      "domain": "PCIe",
+      "priority": "HIGH",
+      "topic": "跟踪 `PCI: acpiphp: Fix bridge window assignment on rescan` v3 对 Sashiko 16 项告警的拆解",
+      "detail": "关注 Christoph Loy 如何修复非热插拔桥重扫时递归 `acpiphp_sanitize_bus()` 误删活跃设备及与 `pci_resize_resource()` 的资源锁冲突，确保 Thunderbolt 3/USB4 热插拔兼容不伤及在役 PCIe 拓扑。"
+    },
+    {
+      "domain": "PCIe",
+      "priority": "HIGH",
+      "topic": "观察 AMD USB4 Root Port D3 PME 两条替代原型（`drivers/thunderbolt` vs `pci-acpi`）的社区裁决",
+      "detail": "继续追踪 Marco Sousa、Mario Limonciello 与 Mika Westerberg 对异步 `pm_request_resume()` 方案与 `no_d3_pme_irq` v4 方案的权衡，评估跨 ACPI/原生 PME 唤醒的最终合入形态。"
+    },
+    {
+      "domain": "USB",
+      "priority": "HIGH",
+      "topic": "监控 UVC Gadget / `dwc3` 四补丁联修系列 v2 及 `aspeed-vhub` 回滚路径补全",
+      "detail": "关注 Sasha Levin 回应 Sashiko 对 `dwc3` 等时失败 `-EFAULT` 错删请求及 `trace_usb_ep_queue()` UAF 的修正，以及 `aspeed-vhub` 在 `probe()` 失败回滚时的时钟/MMIO 时序加固。"
+    },
+    {
+      "domain": "xHCI",
+      "priority": "MEDIUM",
+      "topic": "跟踪 `xhci-pci` Apple SD 读卡器休眠断电补丁 v3 及 `PCI/PM` 桥总线号恢复 v3",
+      "detail": "关注 Olliver Schinagl 修复 `powerpc-randconfig` 下 `xhci-pci` 编译错误及 `CONFIG_SUSPEND=n` 条件下 `pci_pm_restore_busnrs()` 未使用警告的后续版本。"
+    }
+  ],
+  "source_telemetry": [
+    {
+      "name": "lore/linux-usb",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-usb/"
+    },
+    {
+      "name": "lore/linux-pci",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-pci/"
+    },
+    {
+      "name": "lore/linux-cxl",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-cxl/"
+    },
+    {
+      "name": "linux/drivers/usb/host",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb/host"
+    },
+    {
+      "name": "linux/drivers/usb",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb"
+    },
+    {
+      "name": "linux/drivers/pci",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/pci"
+    },
+    {
+      "name": "linux/drivers/thunderbolt",
+      "status": "ok",
+      "count": 8,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/thunderbolt"
+    },
+    {
+      "name": "Phoronix",
+      "status": "ok",
+      "count": 2,
+      "url": "https://www.phoronix.com/"
+    },
+    {
+      "name": "LWN.net",
+      "status": "empty",
+      "count": 0,
+      "url": "https://lwn.net/"
+    },
+    {
+      "name": "PCI-SIG Blog",
+      "status": "ok",
+      "count": 15,
+      "url": "https://pcisig.com/blog"
+    },
+    {
+      "name": "USB-IF Press",
+      "status": "ok",
+      "count": 8,
+      "url": "https://www.usb.org/press"
+    },
+    {
+      "name": "USB-IF Documents",
+      "status": "ok",
+      "count": 20,
+      "url": "https://www.usb.org/documents"
+    }
+  ]
+}
