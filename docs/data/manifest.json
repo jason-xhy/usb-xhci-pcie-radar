@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-31T09:02:25+08:00",
-  "count": 7,
-  "latest_date": "2026-12-31",
+  "updated_at": "2027-01-01T09:02:53+08:00",
+  "count": 8,
+  "latest_date": "2027-01-01",
   "issues": [
+    {
+      "date": "2027-01-01",
+      "headline": "元旦凌晨 USB Gadget/Thunderbolt 安全补丁四连发；PCI/ASPM D3cold 状态污染与 AER 并发锁竞态获系统性修补",
+      "generated_at": "2027-01-01T09:15:00+08:00",
+      "stats": {
+        "raw_items_scanned": 166,
+        "usb_patches": 8,
+        "xhci_patches": 4,
+        "pcie_patches": 7,
+        "spec_updates": 4,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2026-12-31",
       "headline": "acpiphp 热插拔桥窗口与 USB4 D3 PME 链路再掀深水区博弈；UVC Gadget/DWC3 并发链四连修与 xhci-pci 睡眠断电跨架构编译报错",

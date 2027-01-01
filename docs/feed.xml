@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 01:02:25 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 01:02:53 +0000</lastBuildDate>
+    <item>
+      <title>[2027-01-01] 元旦凌晨 USB Gadget/Thunderbolt 安全补丁四连发；PCI/ASPM D3cold 状态污染与 AER 并发锁竞态获系统性修补</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2027-01-01</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2027-01-01</guid>
+      <pubDate>Fri, 01 Jan 2027 09:15:00 +0800</pubDate>
+      <description>跨年夜至 2027 年 1 月 1 日凌晨，Linux 上游 USB 与 PCI 子系统迎来一轮高度聚焦于状态机竞态与内存边界安全的修补潮：USB 侧除 Alan Stern 提交从根本上重构 `USB_GADGET_DELAYED_STATUS` 与新 `SETUP` 包竞态的 `[PATCH RFC v2]` 外，Orkun Emin Sarı 在元旦零点连发四枚高危修复（拦截 `f_tcm` UAS 命令越界读、`chipidea` 与 `renesas_usbhs` 的 `wIndex` 端点越界/空指针崩溃，以及 `thunderbolt` XDomain `stream` 无锁检查 UAF），并与 `sashiko-bot` 展开多轮对抗复核；`xhci-pci` 则因 Intel Bay Trail N2840 内建加载重启卡死定位到 EHCI 内部 Hub 交互，同时主干回退了引发 S5 暖重启的全局 xHCI OS 所有权断言 quirk。PCIe 侧 Rosen Penev 提交 `PCI/ASPM` 三补丁 v2 解决 dGPU 处于 D3cold 时更改 ASPM 策略导致 `Link Disable` 或全 `0xff` L1SS 被误存的致命唤醒故障；Priyank Rathod 补齐 AER 状态自旋锁序列化并向 sysfs 暴露 AER 掩码与严重度寄存器；Hugo Sales 则修复笔记本双显卡切换在睡眠瞬间触发 `pciehp` 热添加导致唤醒 BAR 清零的异常。
+
+• [USB] USB Gadget 栈安全漏洞与 API 根本性竞态集中爆发，AI 辅助审计与 Sashiko 形成双向制衡 • [PCIe] `PCI/ASPM` D3cold 策略切换误存 `Link Disable` 与全 `1` L1SS，v2 三补丁直击独显唤醒黑屏 • [PCIe] AER 寄存器运行时更新序列化与 sysfs 只读观测补齐；`pciehp` 拦截睡眠期热添加 • [xHCI] Bay Trail `xhci-pci=y` 重启卡死追踪至 EHCI 内部 Hub；主干回退 xHCI OS 强占 quirk • [Specs] 2027 年初 USB-IF 与 PCI-SIG 进入稳态基线期；实机设备倒逼 Linux xHCI 放宽 HS Bulk MPS 校验</description>
+    </item>
     <item>
       <title>[2026-12-31] acpiphp 热插拔桥窗口与 USB4 D3 PME 链路再掀深水区博弈；UVC Gadget/DWC3 并发链四连修与 xhci-pci 睡眠断电跨架构编译报错</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2026-12-31</link>
