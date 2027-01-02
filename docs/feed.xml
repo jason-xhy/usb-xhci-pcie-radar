@@ -6,7 +6,16 @@
     <atom:link href="https://jason-xhy.github.io/usb-xhci-pcie-radar/feed.xml" rel="self" type="application/rss+xml" />
     <description>每日追踪 Linux 上游 USB / xHCI / PCIe 社区补丁、USB-IF / PCI-SIG / xHCI 规范组织进展与硬件生态动态。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 01 Jan 2027 01:02:53 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 01:02:56 +0000</lastBuildDate>
+    <item>
+      <title>[2027-01-02] PCI `block_cfg_access` 位域并发死锁与 RCEC 悬空指针获修；USB/Thunderbolt 集中暴露 UAF、信息泄漏与 AMD USB4 s2idle 实机僵局</title>
+      <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2027-01-02</link>
+      <guid isPermaLink="false">usb-xhci-pcie-radar-2027-01-02</guid>
+      <pubDate>Sat, 02 Jan 2027 09:08:00 +0800</pubDate>
+      <description>2027 年 1 月 1 日至 2 日晨，Linux 上游 PCIe 与 USB/Thunderbolt 社区继续围绕并发锁安全、电源管理边界与 AI 辅助漏洞审计展开高密度攻防：PCIe 侧 Google 工程师 Priyank Rathod 连续提交两项关键修复——将 `struct pci_dev` 中与 `is_busmaster`/`msi_enabled` 等共用 32 位字的 `block_cfg_access` 位域提升为独立 `bool` 以根治无锁 RMW 导致的永久配置死锁，并为 RCEC/RCiEP 关联引入自旋锁与引用计数清理；同时 Marco Sousa 在 AMD Strix Point + Thunderbolt Dock G4 上完成 `s2idle` 死锁 A/B 验证，确认纯 ACPI-GPE 与 `pciehp` 休眠护栏均能压制睡眠挂死。USB 与 xHCI 侧，syzbot 捕获 `ti_usb_3410_5052` 2 字节堆内存泄漏、`ene_ub6250` 暴露内存棒启动块越界写，Logitech Bolt 接收器唤醒元凶锁定为 `input_dev_suspend()` 熄灭 Num Lock LED 触发的 HID++ 远程唤醒，而主干 7.5 合并窗口中的 `xhci-dbc` 254 TRB 卡死修复与跨平台 `PORTSC.TM` 隧道上报解耦亦值得工程团队重点消化。
+
+• [PCIe] `struct pci_dev.block_cfg_access` 位域竞争可致配置空间永久死锁，Google 推动独立 `bool` 化与 RCEC 生命周期加固 • [PCIe] AMD Strix Point USB4 隧道 `s2idle` 挂死取得实机交叉对照，问题聚焦疑似芯片组 PME 勘误与 `pciehp` 休眠时序 • [USB] USB/Thunderbolt 内存边界与并发缺陷密集曝光：`ene_ub6250` 越界写、`ti_usb_3410_5052` 泄漏与 XDomain UUID 错配 UAF • [xHCI] Linux 7.5 xHCI 主干完成 `xhci-dbc` 254 TRB 传输停滞修复并解耦跨平台 USB4 隧道模式上报 • [Specs] UCSI 3.2 落地实机暴露固件偏差，PCI-SIG 与 USB4 步入 2027 高速互连基线验证期</description>
+    </item>
     <item>
       <title>[2027-01-01] 元旦凌晨 USB Gadget/Thunderbolt 安全补丁四连发；PCI/ASPM D3cold 状态污染与 AER 并发锁竞态获系统性修补</title>
       <link>https://jason-xhy.github.io/usb-xhci-pcie-radar/#date=2027-01-01</link>

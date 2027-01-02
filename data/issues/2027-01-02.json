@@ -1,0 +1,423 @@
+{
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T09:08:00+08:00",
+  "window": "过去 24-72 小时上游补丁、AI 协同审计与规范生态动态",
+  "headline": "PCI `block_cfg_access` 位域并发死锁与 RCEC 悬空指针获修；USB/Thunderbolt 集中暴露 UAF、信息泄漏与 AMD USB4 s2idle 实机僵局",
+  "executive_summary": "2027 年 1 月 1 日至 2 日晨，Linux 上游 PCIe 与 USB/Thunderbolt 社区继续围绕并发锁安全、电源管理边界与 AI 辅助漏洞审计展开高密度攻防：PCIe 侧 Google 工程师 Priyank Rathod 连续提交两项关键修复——将 `struct pci_dev` 中与 `is_busmaster`/`msi_enabled` 等共用 32 位字的 `block_cfg_access` 位域提升为独立 `bool` 以根治无锁 RMW 导致的永久配置死锁，并为 RCEC/RCiEP 关联引入自旋锁与引用计数清理；同时 Marco Sousa 在 AMD Strix Point + Thunderbolt Dock G4 上完成 `s2idle` 死锁 A/B 验证，确认纯 ACPI-GPE 与 `pciehp` 休眠护栏均能压制睡眠挂死。USB 与 xHCI 侧，syzbot 捕获 `ti_usb_3410_5052` 2 字节堆内存泄漏、`ene_ub6250` 暴露内存棒启动块越界写，Logitech Bolt 接收器唤醒元凶锁定为 `input_dev_suspend()` 熄灭 Num Lock LED 触发的 HID++ 远程唤醒，而主干 7.5 合并窗口中的 `xhci-dbc` 254 TRB 卡死修复与跨平台 `PORTSC.TM` 隧道上报解耦亦值得工程团队重点消化。",
+  "stats": {
+    "raw_items_scanned": 165,
+    "usb_patches": 8,
+    "xhci_patches": 4,
+    "pcie_patches": 5,
+    "spec_updates": 3,
+    "ecosystem_items": 4
+  },
+  "key_takeaways": [
+    {
+      "domain": "PCIe",
+      "impact": "HIGH",
+      "title": "`struct pci_dev.block_cfg_access` 位域竞争可致配置空间永久死锁，Google 推动独立 `bool` 化与 RCEC 生命周期加固",
+      "summary": "`block_cfg_access` 与 `is_busmaster`/`msi_enabled`/`state_saved` 共处同一 32 位字且更新锁域不一致，跨核 RMW 可覆写清零操作并令 `pci_wait_cfg()` 永久卡死；同日 Priyank Rathod 还修补了 RCEC 卸载/探测失败后 RCiEP `dev->rcec` 悬空指针与无引用跨睡眠解引用问题。"
+    },
+    {
+      "domain": "PCIe",
+      "impact": "HIGH",
+      "title": "AMD Strix Point USB4 隧道 `s2idle` 挂死取得实机交叉对照，问题聚焦疑似芯片组 PME 勘误与 `pciehp` 休眠时序",
+      "summary": "在 ASUS Zenbook S 16 (`1022:150a`) 搭配 HP Thunderbolt Dock G4 实测中，屏蔽 `_OSC` 原生 PME 控制或应用 Hugo Sales 的 `pciehp` 休眠保护均成功消除了 `parent should not be sleeping` 死锁；Lukas Wunner 倾向认为底层存在 AMD 硬件勘误，需与电源服务 `->prepare()` 协同兜底。"
+    },
+    {
+      "domain": "USB",
+      "impact": "HIGH",
+      "title": "USB/Thunderbolt 内存边界与并发缺陷密集曝光：`ene_ub6250` 越界写、`ti_usb_3410_5052` 泄漏与 XDomain UUID 错配 UAF",
+      "summary": "`ene_ub6250` 轻信卡内 `wBlockNumber` 分配后反向回写 `Phy2LogMap` 形成堆越界写；`ti_set_termios()` 仅部分初始化 10 字节配置结构体触发 KMSAN 2 字节 USB 外泄；AI 审计另揭露 `drivers/thunderbolt/xdomain.c` 在远端 UUID 变更时释放 slab 却残留活跃定时器，以及 `f_eem` 回显请求无上限堆积。"
+    },
+    {
+      "domain": "xHCI",
+      "impact": "HIGH",
+      "title": "Linux 7.5 xHCI 主干完成 `xhci-dbc` 254 TRB 传输停滞修复并解耦跨平台 USB4 隧道模式上报",
+      "summary": "此前移除 `num_trbs_free` 后 `xhci-dbc` 未推进 `ring->dequeue` 导致发送满 254 个 TRB 即永久假满卡死；此外 `xhci_find_next_ext_cap()` 修正 `id=0` 越界预读以适配早期缩减 fixmap 调试，`update_device` 亦将 Intel 私有逻辑剥离至 `xhci-pci.c` 而保留标准 `PORTSC.TM` 隧道状态上报。"
+    },
+    {
+      "domain": "Specs",
+      "impact": "MEDIUM",
+      "title": "UCSI 3.2 落地实机暴露固件偏差，PCI-SIG 与 USB4 步入 2027 高速互连基线验证期",
+      "summary": "HP OMEN 15（UCSI 1.0 邮箱未填版本号）与 ThinkPad E14 Gen 8 AMD（枚举中途提前上报 ACPI 通知致 `GET_CAPABILITY` 超时）揭示固件与 UCSI 规范实现断层；行业侧则以 USB4 v2.0 80/120Gbps 12 月 CTS、USB PD R3.3 及 PCIe 7.0/8.0 Draft 0.5 与光互连为当前核心基准。"
+    }
+  ],
+  "upstream_patches": [
+    {
+      "domain": "PCIe",
+      "status": "Patch / AI Review",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci",
+      "title": "[PATCH] PCI: Make block_cfg_access a standalone bool in struct pci_dev",
+      "author": "Priyank Rathod",
+      "date": "2027-01-01",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20270101201947.1947598-2-rathodpriyank@google.com/",
+      "analysis": "揭示 `struct pci_dev` 中一处典型的 C 位域并发陷阱：`block_cfg_access` 仅占 1 bit，却与 `is_busmaster`、`broken_parity_status`、`msi_enabled`、`msix_enabled` 及 `state_saved` 共享同一个 32 位存储字。`pci_cfg_access_lock()`/`unlock()` 仅在持 `pci_lock` 时读写 `block_cfg_access`，而相邻位域的修改并不持该锁。当驱动在另一 CPU 上对相邻位域执行读-改-写（RMW）且与 `pci_cfg_access_unlock()` 清零并发交错时，旧字回写会将 `block_cfg_access` 重新置回 1，导致后续所有配置空间锁或用户态访问在 `pci_wait_cfg()` 中永久死锁。补丁将其拆为独立 `bool`，彻底消除跨字段 RMW 撕裂。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch / AI Review",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci/pcie/rcec.c",
+      "title": "[PATCH] PCI/portdrv: Unlink RCiEPs from their RCEC on removal and shutdown",
+      "author": "Priyank Rathod",
+      "date": "2027-01-01",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20270101223702.2292953-2-rathodpriyank@google.com/",
+      "analysis": "`pcie_link_rcec()` 在枚举阶段将关联 RCiEP（Root Complex Integrated Endpoint）的 `dev->rcec` 指向所属 RCEC，但当 RCEC 的 `portdrv` 探测失败、设备移除或关机时从未清理该指针，导致 RCiEP 长期持有指向已释放 RCEC 对象的悬空指针；同时 `aer_root_reset()` 与 `aer_inject()` 会在可能睡眠的上下文中直接解引用 `dev->rcec` 而未持设备引用。补丁在 `rcec.c` 引入自旋锁保护 `pci_dev.rcec` 的更新与 `pci_dev_get()` 获取，并在端口服务清理完成（排空在途 AER 处理）后通过 `pcie_unlink_rcec()` 安全解绑。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Testing / Discussion",
+      "impact": "HIGH",
+      "subsystem": "drivers/pci/hotplug/pciehp & drivers/acpi",
+      "title": "Re: [PATCH] PCI: pciehp: Don't add devices while the port is being suspended",
+      "author": "Marco Sousa / Lukas Wunner / Hugo Sales",
+      "date": "2027-01-02",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/656014100.226998.1798851319580@app.mailbox.org/",
+      "analysis": "围绕 AMD Strix Point 平台（ASUS Zenbook S 16，`0000:00:01.1` `[1022:150a]`）外接 HP Thunderbolt Dock G4（`8086:0b26`）的 `s2idle` 僵死问题，Marco Sousa 同日完成两组对照验证：既测试去掉 FADT `PCIEXP_WAK=0` 下的 `OSC_PCI_EXPRESS_PME_CONTROL`（切换为纯 ACPI GPE 模式），也实测了 Hugo Sales 的 `pciehp` 休眠护栏补丁，两者均成功避免 `0000:00:01.1` 卡在 D3cold 时仍保留活跃 PCIe 隧道导致的 `s2idle` 死机。Lukas Wunner 研判底层可能存在 AMD 平台硬件勘误；Hugo Sales 则反驳在 `pciehp_suspend()` 关中断后仅补 `synchronize_irq()` 为时已晚，因 PM 核心已在 `dpm_prepare()` 冻结待休眠设备清单，必须阻断休眠期新增设备。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Patch v3 / AI Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/pci-driver.c",
+      "title": "[PATCH v3] PCI/PM: Restore bridge bus numbers before platform power-up",
+      "author": "Olliver Schinagl",
+      "date": "2027-01-01",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20270101095043.51419-1-oliver+list@schinagl.nl/",
+      "analysis": "系统睡眠恢复期间，PCI 桥的总线号寄存器在调用 `pci_restore_state()` 前可能保持硬件复位默认值 0；然而 `pci_pm_resume_noirq() -> pci_pm_default_resume_early()` 会先通过 `pci_power_up()` 调用平台 ACPI 方法，之后才恢复 PCI 保存态。在 Broadwell 架构 MacBookPro12,1 上，挂载 AHCI SSD 的 Root Port (`RP06`) 的 `_PS0` 固件方法会在上电阶段轮询下游 SSD 的 Class Code，因桥总线号尚未恢复而导致链路轮询异常或唤醒延迟。v3 在调用平台电源回调之前先行恢复桥总线号。"
+    },
+    {
+      "domain": "PCIe",
+      "status": "Hardware Verification",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/pci/access.c & drivers/pci/vc.c",
+      "title": "Re: [PATCH v2 0/7] PCI: Avoid accessing unresponsive devices during capability search and resume",
+      "author": "Priyank Rathod",
+      "date": "2027-01-01",
+      "source": "lore/linux-pci",
+      "url": "https://lore.kernel.org/linux-pci/20270101192643.1826348-1-rathodpriyank@google.com/",
+      "analysis": "测试者 Denys 提供的实机 SysRq 调用栈（`RAX=0xffffffff`、`RCX/R13=0xffc`、`R14=0x1d2` 陷于 `pci_pm_runtime_resume() -> pci_restore_vc_state() -> pci_find_next_ext_capability()`）精确印证了本系列要消除的死循环开销：当设备未能从 D3cold 恢复到 D0 而配置读持续返回全 `1` 时，原代码在偏移 `0xffc` 上反复空转多达 480 次迭代。v2 系列通过首次读到全 `1` 即中止遍历（1/7）、未保存 VC 状态时跳过三次扩展能力扫描（3/7）以及 D3cold 唤醒失败后跳过 `pci_restore_state()`（6/7），显著降低无响应设备在恢复路径上的卡顿。"
+    },
+    {
+      "domain": "USB",
+      "status": "Bug Root-Cause",
+      "impact": "HIGH",
+      "subsystem": "drivers/hid/usbhid",
+      "title": "Re: [BUG] usbhid: logitech bolt (046d:c548) spuriously wakes system from suspend",
+      "author": "Lenart Kos",
+      "date": "2027-01-02",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20270102000029.311512-1-koslenart@gmail.com/",
+      "analysis": "在配备 Logitech Bolt 接收器（`046d:c548`）与 MX Keys S 键盘的 Lenovo Legion Pro 5 16ARX8（内核 7.3.10，带有 `ALWAYS_POLL` quirk）S3 唤醒异常排查中，Lenart Kos 借助 `usbmon` 抓包精确定位了悬而未决的“Interface 0 导致误唤醒”根因：睡眠过程中 `input_dev_suspend()` 会熄灭键盘所有亮起的指示灯（如 Num Lock LED），键盘随即以 HID++ 事件应答；若此时 Bolt 接收器（LED 控制所在的 Interface 0）已先一步进入挂起态，该回包便会立即触发 USB 远程唤醒（Remote Wakeup）从而中止整机睡眠。这为后续在 HID/Bolt 驱动中调整 LED 熄灭与设备挂起顺序指明了方向。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / KMSAN Fix",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/serial/ti_usb_3410_5052.c",
+      "title": "[PATCH] USB: serial: ti_usb_3410_5052: zero-initialize ti_uart_config",
+      "author": "Chase Fiore / syzbot",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/7e36aea0-4ca4-4529-a326-be8e4e083d82@mail.kernel.org/",
+      "analysis": "`ti_set_termios()` 使用不会清零的 `kmalloc_obj(*config)` 分配 10 字节 `struct ti_uart_config` 结构体，但其中 `cXon`（字节 7）和 `cXoff`（字节 8）仅在启用软件流控 `I_IXOFF(tty) || I_IXON(tty)` 时才赋值。当用户态清空 `IXON`/`IXOFF` 更新串口属性时，这两字节保留未初始化的内核 slab 脏数据，先被 `dev_dbg()` 读取，再经 `ti_port_cmd_out(port, TI_SET_CONFIG, ...)` 发送至 USB 物理总线，触发 syzbot KMSAN `kernel-usb-infoleak` 告警。补丁改用零初始化分配堵住信息泄漏，并已通过 `sashiko-bot` 检查。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch v2 / Security",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/storage/ene_ub6250.c",
+      "title": "[PATCH v2] usb: storage: ene_ub6250: bound the boot-block scan write",
+      "author": "David Fisk / Alan Stern",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/CAJiLh+1=WOQ5kfqyPi+v0UW8kJG2runLAevM9yDwZ5A=44JJ8A@mail.gmail.com/",
+      "analysis": "ENE UB6250 USB 记忆棒读卡器驱动的 `ms_card_init()` 会扫描物理块 0~11 寻找 Memory Stick 启动块签名，在索引 `btBlk1st`（及可选 `btBlk2nd`）命中后从该页读取卡上报的 `SysInfo->wBlockNumber`，并据此大小分配 `Phy2LogMap` 数组；随后却未经边界校验证实 `btBlk1st`/`btBlk2nd < wBlockNumber`，直接向 `Phy2LogMap[0 .. btBlk1st]` 写入坏块标记。恶意伪造设备或损坏介质可令 `wBlockNumber` 小于扫描索引从而造成任意堆越界写。v2 补丁对写入上界增加严格裁剪并正由 Alan Stern 审阅。"
+    },
+    {
+      "domain": "USB",
+      "status": "Bug Report / AI Audit",
+      "impact": "HIGH",
+      "subsystem": "drivers/thunderbolt/xdomain.c",
+      "title": "[BUG] thunderbolt: XDomain UAF and active timer in freed slab on UUID mismatch",
+      "author": "Damian",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/CAE=1M64cx4h7KTJZgfFfeRdvCntPd6B49Q5LRUXVzuPzpv5rAQ@mail.gmail.com/",
+      "analysis": "报告者通过 AI 辅助代码审计并对照 `torvalds/linux master`（`4282ca8931bb`）源码核验，公开披露 `drivers/thunderbolt/xdomain.c`（关联 `domain.c` 与 `tb.c`）的一处高危生命周期漏洞：当一个已完成枚举的 USB4/Thunderbolt XDomain 对端在后续通信中返回了不同的远端 UUID 时，状态清理与重建路径存在竞态，导致对象被释放后仍遭遇 UAF（Use-After-Free）且在已释放的 slab 内存块中遗留仍在运行的定时器。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch / AI-Drafted",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/gadget/function/f_eem.c",
+      "title": "[PATCH] usb: gadget: f_eem: limit pending echo responses",
+      "author": "Andrew Stellman",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20270101204142.16902-1-bugs@stellman-greene.com/",
+      "analysis": "USB CDC EEM Gadget 驱动中 `eem_unwrap()` 每次解析到主机发来的 EEM Echo 命令都会分配并入队一个 Bulk IN 请求；若恶意或异常主机持续发送 Echo 却拒绝读取 Bulk IN 端点，将导致内核内存与 USB 请求对象无限制堆积耗尽资源（DoS）。补丁将待处理的在途 Echo 响应上限硬限制为 8 个，超出配额时直接丢弃新 Echo 应答。值得关注的是该缺陷由 Claude Opus 5.5（Quality Playbook）发现、结合 GPT-6 Codex 撰写修复与提交说明并经作者复核。"
+    },
+    {
+      "domain": "USB",
+      "status": "Self-NAK / AI Review",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/gadget/composite.c",
+      "title": "Re: [PATCH] usb: gadget: composite: skip functions without speed descriptors",
+      "author": "Andrew Stellman / sashiko-bot",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20270101201237.4489-1-bugs@stellman-greene.com/",
+      "analysis": "针对 FunctionFS 在全速（FS）连接下仅绑定高速描述符导致 `set_config()` 空指针解引用及 `SET_INTERFACE` 在 `config_ep_by_speed()` 崩溃的修复，作者初步提交补丁跳过无当前速率描述符的 function 并返回 stall；但 `sashiko-bot` 精准检出 3 项中危逻辑漏洞（包括 `set_config()` 仍错误激活当前速率不受支持的整个配置、`composite_setup()` 仍向被跳过的 function 派发请求等）。Andrew Stellman 迅速自我撤回（`Please don't apply this version`）并计划测试后重发 v2，展示了 AI 撰写补丁与 AI 静态审校闭环拦截回归的典型现场。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch v4 0/2 / AI Verified",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/base/dd.c & drivers/net/usb/cdc_ncm.c",
+      "title": "[PATCH v4 0/2] driver core: bind an already claimed device with drivers_autoprobe 0",
+      "author": "Vineet Thakran",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/20270101171207.1082417-1-vineet789thakran@gmail.com/",
+      "analysis": "解决 syzbot 在关闭总线 `drivers_autoprobe=0` 时拔出 `cdc_ncm` 网卡触发的空指针解引用：`cdc_ncm` 在探测控制接口时会提前调用 `usb_driver_claim_interface()` 认领尚未注册的数据接口（仅设置 `dev->driver`），而随后 `device_add()` 因 `drivers_autoprobe=0` 直接跳过 `device_initial_probe()`，造成该接口未进入 `device_bind_driver()`（无驱动 klist 挂载也无 sysfs 链接），最终在断连解绑时崩溃。v4 采纳 Greg KH 意见将 `__device_attach()` 布尔参数重构为 `u32 flags`（1/2）与修复逻辑（2/2）解耦，已获 `sashiko-bot` 无问题通过。"
+    },
+    {
+      "domain": "USB",
+      "status": "Patch & Diagnosis",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/typec/ucsi",
+      "title": "[PATCH] usb: typec: ucsi: acpi: Add UCSI 1.0 quirk for HP OMEN 15-en1xxx",
+      "author": "Ismaïl Bahloul / Sergey Sannikov",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb",
+      "url": "https://lore.kernel.org/linux-usb/179883140792.68783.15858321292083105111@gmail.com/",
+      "analysis": "同日社区出现两起笔记本 UCSI ACPI 固件兼容进展：Ismaïl Bahloul 为 HP OMEN 15（主板 `88D2`、BIOS F.30）复用 HP ZBook 8 G2i (`8ED9`) quirk，解决 EC 报告 UCSI 1.0 却未向 OS 邮箱写入版本号导致驱动读出 `0` 直接退出的问题（`sashiko-bot` 提示其 `Fixes` 提交哈希引用有误）；另一方面，Sergey Sannikov 在 ThinkPad E14 Gen 8 AMD（`21Y2`）上实测指出，即便重试 `SET_NOTIFICATION_ENABLE`，后续 `GET_CAPABILITY` 仍超时（事后读 `CCI 0x80001000`），揭示部分 AMD 笔记本会在 UCSI 枚举中途提前抛出 ACPI 通知，需对更多初始化命令启用轮询兼容。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Mainline",
+      "impact": "HIGH",
+      "subsystem": "drivers/usb/host/xhci-dbgcap.c",
+      "title": "xhci: dbc: advance transfer ring dequeue pointer",
+      "author": "Mathias Nyman",
+      "date": "2026-12-11",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/07c25043b233834ee0c407f41875161f4fea1bb6",
+      "analysis": "针对此前移除 `ring->num_trbs_free` 计数后暴露的 xHCI Debug Capability（DbC）严重回归：新逻辑改由 `xhci_num_trbs_free()` 根据 `enqueue` 与 `dequeue` 指针动态计算剩余槽位，但 DbC 的 `dbc_handle_xfer_event()` 在传输完成回调中从未推进 `ring->dequeue`。结果导致单段传输环在精确发送 254 个 TRB（260,096 字节）后看似“耗尽”而永久拒收后续数据。主干提交在 DbC 完成事件处理中补齐出队指针推进，恢复早期串口/控制台 USB 调试通道长时稳定吞吐。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Mainline",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/host/xhci-ext-caps.h",
+      "title": "xhci: Don't read the next extended capability header when id is 0",
+      "author": "Mathias Nyman",
+      "date": "2026-12-11",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/5e03fc84746fd81cbe4a8ca41a29a979777a22b4",
+      "analysis": "当传入 `id == 0` 仅用于遍历下一个 xHCI 扩展能力偏移时，`xhci_find_next_ext_cap()` 仍会先解引用读取目标偏移处的 32 位寄存器头再返回偏移值。对于运行在早期启动阶段（受限于缩减版 early MMIO fixmap 窗口）的 `xhci-dbc` 驱动而言，这一多余读取会直接越界访问未映射 MMIO 引发早期宕机。补丁跳过 `id == 0` 时的预读，使调用方能先校验返回偏移是否在合法 fixmap 范围内。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Mainline",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/host/xhci.c & xhci-pci.c",
+      "title": "usb: xhci: Use update_device overrides for tunnel reporting",
+      "author": "Konrad Dybcio",
+      "date": "2026-12-11",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/24499a5398a84c871a12169ba7ca4c3d8f513532",
+      "analysis": "Thunderbolt/USB4 连接管理器依赖 USB 核心在 `update_device` 阶段获取端口是否处于 USB3 隧道状态以建立 `device_link`。该提交将 Intel 专属的隧道检测逻辑下沉至 `xhci-pci.c` 的 `.update_device` 钩子覆盖实现，而把遵循 xHCI 标准 `PORTSC.TM`（Tunnel Mode）位检测的通用实现保留在主控核心路径中（且不再受 `CONFIG_PM` 宏隔离），为高通等 ARM64 非 PCI 集成 USB4 SoC 打通标准化隧道感知能力。"
+    },
+    {
+      "domain": "xHCI",
+      "status": "Merged / Mainline",
+      "impact": "MEDIUM",
+      "subsystem": "drivers/usb/host/xhci-hub.c & xhci-mem.c",
+      "title": "usb: xhci: Fix runtime PM usage count leak in port bandwidth debugfs & GFP_NOIO in xhci_alloc_dev()",
+      "author": "Arina Kharlamova / Oliver Neukum",
+      "date": "2026-12-11",
+      "source": "linux/drivers/usb/host",
+      "url": "https://github.com/torvalds/linux/commit/0884f72a368faeac4ad4d987761ca1c0bc447346",
+      "analysis": "主干同步合入两项 xHCI 健壮性修补：一是 `xhci_port_bw_show()` 在 `pm_runtime_get_sync()` 失败时直接返回却未递减引用计数，每次失败读取 debugfs 端口带宽节点都会永久泄漏 1 次运行时 PM 计数（已改用自动回退计数的 `pm_runtime_resume_and_get()`）；二是 Oliver Neukum 修复 `xhci_alloc_dev()` 在 SCSI 错误恢复路径下仍使用默认内存分配标志的问题，强制两处分配改用 `GFP_NOIO` 以避免存储 I/O 回写死锁。"
+    }
+  ],
+  "spec_updates": [
+    {
+      "org": "USB-IF",
+      "domain": "USB",
+      "baseline": "UCSI Revision 3.2 OR · USB4_CTSs_2026_12 · USB_PD_R3.3_V1.0",
+      "status": "Firmware-to-Spec Gap",
+      "date": "2027-01",
+      "title": "UCSI 3.2 规范与量产笔记本 ACPI 固件实现差异：邮箱版本缺失与异步通知抢跑",
+      "url": "https://www.usb.org/document-library/usb-type-cr-connector-system-software-interface-ucsi-specification",
+      "analysis": "USB-IF 当前置顶 `USB Type-C Connector System Software Interface Revision_3.2 OR` 与 `USB4_CTSs_2026_12.zip`、`USB_PD_R3.3_V1.0.zip` 作为认证基线，但 1 月 1 日上游邮件列表连续暴露 OEM 固件与 UCSI 规范的偏离：HP OMEN 15 未按规范把 EC 版本号同步至 ACPI OS 邮箱导致端口彻底隐身，ThinkPad E14 Gen 8 AMD 则在枚举命令尚未完成时提前触发 ACPI 通知导致 `GET_CAPABILITY` 超时。这意味着驱动侧对 `OPM <-> PPM` 状态机的超时轮询与 DMI quirk 仍将长期存在。"
+    },
+    {
+      "org": "PCI-SIG",
+      "domain": "Specs",
+      "baseline": "PCIe 7.0 (128 GT/s) · PCIe 8.0 Draft 0.5 (256 GT/s) · Optical & CopprLink",
+      "status": "Active Standard & Pathfinding",
+      "date": "2027-01",
+      "title": "PCIe 7.0 生态稳步向系统遥测与光互连演进，PCIe 8.0 Draft 0.5 锚定 256 GT/s FEC 与连接器攻坚",
+      "url": "https://pcisig.com/blog/pcier-80-specification-draft-05-now-available-track-2560-gts-transfer-speeds-2028",
+      "analysis": "元旦档期 PCI-SIG 官网博客无新增公告，重点仍聚焦于 PCIe 7.0（128 GT/s PAM4 + FLIT、x16 双向 512 GB/s）、Optical Aware Retimer ECN 光互连以及目标 2028 年定稿的 PCIe 8.0 Draft 0.5（256 GT/s、x16 双向 1 TB/s）。软件层面，Linux 上游正逐项对齐 PCIe r7.0 细节——如向 sysfs 暴露 AER 错误掩码与严重度寄存器，并围绕 RCEC/RCiEP 关联与热插拔并发清理历史状态机漏洞。"
+    },
+    {
+      "org": "Intel xHCI Spec",
+      "domain": "xHCI",
+      "baseline": "Intel xHCI Rev 1.2x · USB3CV/XHCICV Nov 2026 · XHSETT 3.0.1.0",
+      "status": "Compliance & Errata Alignment",
+      "date": "2027-01",
+      "title": "xHCI 合规测试与硬件勘误聚焦早期 MMIO 边界、LFPS 突发微差及 `PORTSC.TM` 隧道识别",
+      "url": "https://www.usb.org/document-library/usb3cv-and-xhcicv-compliance-test-specifications",
+      "analysis": "对照 Intel 近期平台勘误（如部分控制器在特定 soft-strap 配置下 USB 3.2 Gen 1x1 端口发送 15 次而非 16 次 LFPS 信号需依托合规豁免/定时器调优）以及 USB-IF 最新的 `USB3CV_XHCICV_CTSs_November_2026.zip` 与 `XHSETT 3.0.1.0`，Linux xHCI 7.5 主干同步推进两项规范对齐：一是在标准 `PORTSC.TM` 隧道位之上保留 PCI 厂商钩子覆盖以兼容非 Intel 平台；二是收缩 `HCCPARAMS1` 扩展能力链预读动作，满足早期 DbC fixmap 严格地址边界。"
+    }
+  ],
+  "ecosystem_news": [
+    {
+      "domain": "USB",
+      "category": "Kernel / USB4STREAM",
+      "date": "2026-12-28",
+      "source": "Phoronix / Linux 7.5",
+      "title": "Linux 7.5 合入 `USB4STREAM Coupling` 与共享流控，多机串联 USB4 直通传输绕过中间主机 CPU",
+      "url": "https://github.com/torvalds/linux/commit/2061b1181c4c320b417c20efea8cdeb01d2c62d4",
+      "analysis": "随 `thunderbolt-for-v7.5-rc1` 并入 `usb-7.5-rc1`，Linux 7.5 正式引入 `USB4STREAM Coupling`、共享流控重构（含 DMA 隧道受限共享流控）及按 ISO/IEC 9834-8 随机生成 USB4 主机路由器 UUID（修正双主机直连因 UID 冲突被误判为环路而锁死单通道的故障）。据 Phoronix 报道，当三台及以上设备通过 USB4 菊花链互联时，新耦合特性允许末端主机之间建立直接数据隧道，完全绕过中间节点主机 CPU，显著降低主机间高速传输延迟。"
+    },
+    {
+      "domain": "USB",
+      "category": "AI Security Auditing",
+      "date": "2027-01-01",
+      "source": "lore/linux-usb / Phoronix",
+      "title": "LLM 自动化审计正式进入 Linux USB/Thunderbolt 主干讨论：Greg KH 点评 Gadget 清理潮",
+      "url": "https://github.com/torvalds/linux/commit/8561eff870a7fdd00d8b29d410dcc2ec6ec08221",
+      "analysis": "Greg Kroah-Hartman 在 `usb-7.5-rc1` 拉取请求中直言“LLM 机器人终于开始深挖混乱的 USB Gadget 驱动并产出了尚可的结果”。元旦当天 `lore/linux-usb` 亦连续出现多起明确标注由 Claude Opus 5.5/5.6、GPT-6 Codex 或 AI 审计工具发现的补丁与漏洞报告（如 `f_eem`、`composite`、`ucsi` 及 `thunderbolt` XDomain UAF），同时内核官方侧 `sashiko-bot` 也实时拦截了其中多处边界回归，形成“AI 掘洞 + AI 初审 + 人类维护者拍板”的新协作范式。"
+    },
+    {
+      "domain": "PCIe",
+      "category": "Storage & Interconnect",
+      "date": "2026-12-31",
+      "source": "Industry / Ecosystem",
+      "title": "PCIe 6.0 消费级 SSD 主控剑指 2027 年中量产，Thunderbolt 5 80/120Gbps 外设生态全面铺货",
+      "url": "https://www.usb.org/document-library/usb4cv-compliance-test-specification",
+      "analysis": "综合产业界跨年动态，目标吞吐达 25 GB/s 以上的消费级 PCIe 6.0 SSD 主控正按计划向 2027 年中量产推进，而服务器端 CXL 3.0（Back-Invalidate 与 HDM-DB）及基于 ACPI PRMT 的地址转换亦在 Linux 7.5 周期稳步完善；消费与工作站外设侧，OWC、StarTech 与 Plugable 已铺开通过认证的 Thunderbolt 5（80/120Gbps、140W-240W PD、6,000+ MB/s 外置 NVMe 与双 10GbE 方案）全线产品。"
+    },
+    {
+      "domain": "USB",
+      "category": "OS Ecosystem",
+      "date": "2026-12-29",
+      "source": "Phoronix",
+      "title": "ReactOS 2026 年终汇总：实现初步 USB 3.0 支持与现代硬件引导仲裁大幅改进",
+      "url": "https://www.phoronix.com/news/ReactOS-2026-Arbiter",
+      "analysis": "开源 Windows 二进制兼容操作系统 ReactOS 在 2026 年收官合并中大幅强化了现代 PCI/ACPI 硬件资源仲裁与引导能力，并在过去一年补齐了早期 USB 3.0 主控驱动支持与多核 SMP 进展，进一步扩大了 xHCI 主控与现代芯片组在非 Linux/Windows 开源系统中的验证覆盖面。"
+    }
+  ],
+  "watchlist": [
+    {
+      "domain": "PCIe",
+      "priority": "HIGH",
+      "topic": "跟踪 `block_cfg_access` 独立 `bool` 化与 `RCEC` 解绑补丁的 Maintainer 评审及 Sashiko 反馈",
+      "detail": "关注 Bjorn Helgaas 与 Lukas Wunner 对 Priyank Rathod 两枚高影响并发/生命周期补丁的审阅意见，特别是 `struct pci_dev` 位域布局调整是否影响 `is_busmaster` 等周边路径以及 RCEC 自旋锁在 AER 注入路径的锁序。"
+    },
+    {
+      "domain": "PCIe",
+      "priority": "HIGH",
+      "topic": "追踪 AMD Strix Point USB4 隧道 Root Port (`1022:150a`) `s2idle` 死锁的最终硬件/软件方案定案",
+      "detail": "关注 AMD（Mario Limonciello）对 Marco Sousa 实测数据的回应，确认是采纳 `pciehp` 休眠准备期拦截（v2）、局部禁用 D3 PME IRQ（`PATCH v3 0/3`），还是对特定 Strix Point Root Port 施加 ACPI `_OSC` PME quirk。"
+    },
+    {
+      "domain": "USB",
+      "priority": "HIGH",
+      "topic": "追踪 `thunderbolt` XDomain UUID 错配 UAF 补丁、`ene_ub6250` v2 合入及 Logitech Bolt 唤醒修复",
+      "detail": "盯防 Mika Westerberg 等维护者对 Damian 所报 `xdomain.c` UAF/定时器残留漏洞的复现与修复补丁，以及 `usbhid` 侧如何避免 `input_dev_suspend()` 熄灯在 Logitech Bolt 接收器挂起后引发 HID++ 误唤醒。"
+    },
+    {
+      "domain": "USB",
+      "priority": "MEDIUM",
+      "topic": "关注 `f_eem` 限流、`composite` v2 重发及 Alibaba `IOMMU-aware PCI reset` v5 修复进展",
+      "detail": "跟踪 Andrew Stellman 修正 `sashiko-bot` 所指 3 处问题后的 `composite` v2 补丁质量，以及 Alibaba 修复 `x86_64-randconfig` KUnit 编译错误后的 IOMMU 感知 PCI 复位系列合入进度。"
+    }
+  ],
+  "source_telemetry": [
+    {
+      "name": "lore/linux-usb",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-usb/"
+    },
+    {
+      "name": "lore/linux-pci",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-pci/"
+    },
+    {
+      "name": "lore/linux-cxl",
+      "status": "ok",
+      "count": 25,
+      "url": "https://lore.kernel.org/linux-cxl/"
+    },
+    {
+      "name": "linux/drivers/usb/host",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb/host"
+    },
+    {
+      "name": "linux/drivers/usb",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/usb"
+    },
+    {
+      "name": "linux/drivers/pci",
+      "status": "ok",
+      "count": 12,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/pci"
+    },
+    {
+      "name": "linux/drivers/thunderbolt",
+      "status": "ok",
+      "count": 8,
+      "url": "https://github.com/torvalds/linux/commits/master/drivers/thunderbolt"
+    },
+    {
+      "name": "Phoronix",
+      "status": "ok",
+      "count": 3,
+      "url": "https://www.phoronix.com/"
+    },
+    {
+      "name": "LWN.net",
+      "status": "empty",
+      "count": 0,
+      "url": "https://lwn.net/"
+    },
+    {
+      "name": "PCI-SIG Blog",
+      "status": "ok",
+      "count": 15,
+      "url": "https://pcisig.com/blog"
+    },
+    {
+      "name": "USB-IF Press",
+      "status": "ok",
+      "count": 8,
+      "url": "https://www.usb.org/press"
+    },
+    {
+      "name": "USB-IF Documents",
+      "status": "ok",
+      "count": 20,
+      "url": "https://www.usb.org/documents"
+    }
+  ]
+}

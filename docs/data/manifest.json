@@ -1,8 +1,21 @@
 {
-  "updated_at": "2027-01-01T09:02:53+08:00",
-  "count": 8,
-  "latest_date": "2027-01-01",
+  "updated_at": "2027-01-02T09:02:56+08:00",
+  "count": 9,
+  "latest_date": "2027-01-02",
   "issues": [
+    {
+      "date": "2027-01-02",
+      "headline": "PCI `block_cfg_access` 位域并发死锁与 RCEC 悬空指针获修；USB/Thunderbolt 集中暴露 UAF、信息泄漏与 AMD USB4 s2idle 实机僵局",
+      "generated_at": "2027-01-02T09:08:00+08:00",
+      "stats": {
+        "raw_items_scanned": 165,
+        "usb_patches": 8,
+        "xhci_patches": 4,
+        "pcie_patches": 5,
+        "spec_updates": 3,
+        "ecosystem_items": 4
+      }
+    },
     {
       "date": "2027-01-01",
       "headline": "元旦凌晨 USB Gadget/Thunderbolt 安全补丁四连发；PCI/ASPM D3cold 状态污染与 AER 并发锁竞态获系统性修补",
